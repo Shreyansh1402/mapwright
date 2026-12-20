@@ -38,6 +38,7 @@ h1,h2,h3{text-wrap:balance}
 .top{display:flex;align-items:center;gap:12px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line);position:relative;flex-wrap:wrap;z-index:5}
 .top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,var(--accent),var(--gold),var(--accent-2),var(--accent));background-size:200% 100%;animation:sheen 9s linear infinite;opacity:.85}
 .brand{font:800 19px/1 var(--display);letter-spacing:-.02em;display:flex;align-items:center;gap:9px}
+.brand{background:none;border:0;padding:0;color:inherit;cursor:pointer;text-align:left}.brand:hover .mark{transform:scale(1.06)}.mark{transition:transform .15s}
 .brand small{display:block;font:500 10.5px/1.2 var(--body);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-top:3px}
 .mark{width:30px;height:30px;border-radius:9px;background:var(--accent);display:grid;place-items:center;position:relative;flex:none}
 .mark svg{width:18px;height:18px;stroke:var(--accent-ink);fill:none;stroke-width:2;stroke-linecap:round}
@@ -388,7 +389,7 @@ dialog.dlg.big{width:min(1000px,97vw);max-height:94vh;padding:0;background:#eef2
 </head>
 <body>
 <header class="top">
-  <div class="brand"><span class="mark"><svg viewBox="0 0 24 24"><path d="M4 18V7l5 6 3-8 3 8 5-6v11"/></svg></span><span>Mapwright<small>India constituency studio</small></span></div>
+  <button class="brand" id="home" type="button" title="Back to the first page: all India results" aria-label="Mapwright, back to the first page"><span class="mark"><svg viewBox="0 0 24 24"><path d="M4 18V7l5 6 3-8 3 8 5-6v11"/></svg></span><span>Mapwright<small>India constituency studio</small></span></button>
   <div class="seg appsw" id="appsw" role="group" aria-label="Workspace"><button data-app="results" aria-pressed="true">Results</button><button data-app="maker" aria-pressed="false">Blank maps</button></div>
   <div class="rctl" id="rctl">
   <button class="scope" id="scopeBtn" aria-haspopup="dialog"></button>
@@ -485,6 +486,8 @@ function fixGeom(f){const g=f.geometry;if(!g)return f;const big=poly=>d3.geoArea
   if(g.type==='Polygon'){if(!fix(g.coordinates))f.geometry={type:'MultiPolygon',coordinates:[]}}else if(g.type==='MultiPolygon')g.coordinates=g.coordinates.filter(fix);return f}
 const feats=(topo,obj)=>topojson.feature(topo,obj).features.map(fixGeom);
 function busy(on,txt){$('#busytxt').textContent=txt||'Loading the map';$('#busy').classList.toggle('on',!!on)}
+const hashName=()=>S.app==='maker'?'blank-maps':S.house==='PC'?'lok-sabha':S.scope==='IN'?'':'ac-'+S.scope.toLowerCase();
+function setHash(){try{const n=hashName();if(location.hash.slice(1)===n)return;if(n)location.hash=n;else history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
 async function openView(intro=true){
   busy(true,S.house==='PC'?'Loading Lok Sabha seats':S.scope==='IN'?'Loading every assembly seat':'Loading '+(IDX.states.find(s=>s.code===S.scope)?.name||''));
   try{
@@ -512,7 +515,7 @@ async function openView(intro=true){
     const ok={IN:['winner','margin','data','blank'],PC:['winner','margin','change','share','turnout','type','data','blank'],ST:['winner','margin','change','share','turnout','type','region','data','blank']}[V.kind];
     if(!ok.includes(S.mode)||(S.mode==='data'&&!S.data[V.key]))S.mode='winner';
     if(sel&&!(sel.k==='seat'&&V.recs.has(sel.id)))sel=null;hiParty=null;listQ='';
-    try{location.hash=S.house==='PC'?'lok-sabha':S.scope==='IN'?'india':'ac-'+S.scope.toLowerCase()}catch(e){}
+    setHash()
     drawMap(intro);renderAll();
   }catch(err){toast(err.message||'Could not load the data.')}
   busy(false);
@@ -961,7 +964,7 @@ async function mkOpen(intro=true){const mk=S.mk;mkBusy(true);if(innerWidth<820&&
     if(!units.length)throw new Error('There is no map for that choice. Pick another area.');
     M={key:mkKey(),kind,topo,obj,name,code:mk.scope,seats,gidOf,groupOf:groups,feats:units.map(u=>({id:u.id,f:u.f,g:u.g,void:!u.id}))};M.byId=new Map(M.feats.filter(x=>x.id).map(x=>[x.id,x]));M.sub={type:'GeometryCollection',geometries:units.flatMap(u=>u.g)};M.years=kind==='ST'?RES[mk.scope].years:kind==='PC'?LSD.years:[];if(swap){mkSel=new Set();mkFilter='all';mkLQ='';mkFY=null;mkCalc={op:'sub',a:0,b:0}}
     if(swap&&S.mk.sets[mkKey()]?.text){S.mk.text={...MKDEF().text,...S.mk.sets[mkKey()].text};S.mk.style.legend=''}else if(swap&&Object.keys(S.mk.sets).length&&!S.mk.sets[mkKey()]){S.mk.text=MKDEF().text;S.mk.style.legend=''}
-    mkT=d3.zoomIdentity;mkUn=[];mkQ='';mkPrev=new Map();mkRender(intro);try{location.hash='blank-maps'}catch(e){}
+    mkT=d3.zoomIdentity;mkUn=[];mkQ='';mkPrev=new Map();mkRender(intro);setHash()
   }catch(err){toast(err.message||'Could not load that map.')}
   mkBusy(false)}
 
@@ -1380,10 +1383,16 @@ new ResizeObserver(()=>{clearTimeout(mkFitW.t);mkFitW.t=setTimeout(()=>{if(S.app
 /* ----- switching between the two workspaces ----- */
 function setAppUI(){const mk=S.app==='maker';$('#work').hidden=mk;$('#maker').hidden=!mk;$('#rctl').hidden=mk;$$('#appsw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.app===S.app));tipEl.style.display='none'}
 async function appGo(a){if(a===S.app)return;mkPopClose();S.app=a;setAppUI();
-  if(a==='maker'){if(!M&&!Object.keys(S.mk.sets).length&&S.scope!=='IN')S.mk.scope=S.scope;if(!M||M.key!==mkKey())await mkOpen(true);else{mkRender(false);try{location.hash='blank-maps'}catch(e){}}}
-  else if(!V)await openView(true);else{try{location.hash=S.house==='PC'?'lok-sabha':S.scope==='IN'?'india':'ac-'+S.scope.toLowerCase()}catch(e){}}
+  if(a==='maker'){if(!M&&!Object.keys(S.mk.sets).length&&S.scope!=='IN')S.mk.scope=S.scope;if(!M||M.key!==mkKey())await mkOpen(true);else{mkRender(false);setHash()}}
+  else if(!V)await openView(true);else{setHash()}
   commit()}
 $('#appsw').addEventListener('click',e=>{const b=e.target.closest('[data-app]');if(b)appGo(b.dataset.app)});
+async function goResults(house,scope){mkPopClose();if(dlg.open)dlg.close();if(S.app!=='results'){S.app='results';setAppUI()}S.house=house;S.scope=scope;sel=null;await openView(true);commit()}
+const goHome=()=>goResults('AC','IN');
+$('#home').addEventListener('click',goHome);
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h===hashName())return;
+  if(h==='blank-maps')return appGo('maker');if(h===''||h==='india')return goHome();if(h==='lok-sabha')return goResults('PC',S.scope);
+  const m=/^ac-([a-z]{2})$/.exec(h),code=m&&m[1].toUpperCase();if(code&&IDX.states.some(s=>s.code===code))return goResults('AC',code);setHash()});
 
 /* ================= one-page seat profile and what-if swing ================= */
 const OP_CSS=`.op{background:#fff;color:#14212a;font:14px/1.45 "IBM Plex Sans","Segoe UI",Arial,sans-serif;padding:26px 30px 22px;max-width:920px;margin:0 auto;text-align:left}
