@@ -324,6 +324,11 @@ dialog.dlg::backdrop{background:rgba(4,14,20,.55);backdrop-filter:blur(2px)}
 #mkpop{width:250px}
 #mkpop .chk{font-size:12.5px;color:var(--ink)}
 .mk-bar .sw{width:18px;height:18px}
+.mk-base{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding-top:7px;border-top:1px dashed var(--line)}
+.mk-base>b{color:var(--accent);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.mk-base label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.mk-base input[type=color]{width:28px;height:24px;padding:0;border:1px solid var(--line);border-radius:6px;background:none;cursor:pointer}
+.mk-reset{margin-left:auto;display:flex;gap:6px}.mk-reset .warn{border-color:#e5484d;color:#e5484d}
 
 /* one-page profile dialog */
 dialog.dlg.big{width:min(1000px,97vw);max-height:94vh;padding:0;background:#eef2f4;overflow:auto}
@@ -456,7 +461,7 @@ const pname=p=>FULL[p]||p;
 const chip=p=>`<span class="chip" style="--c:${pcol(p)}" title="${esc(pname(p))}">${esc(p)}</span>`;
 
 /* ================= state ================= */
-const MKDEF=()=>({house:'AC',scope:'PB',step:1,sets:{},cats:{},stepNames:{},style:{type:'auto',pal:'Teal',bins:5,method:'quantile',breaks:'',rev:false,nodata:'',stroke:'',sw:.6,labels:'name',lwhich:'fit',lsize:1,lbold:true,lcolor:'',lhalo:true,lcase:false,leader:true,glabels:false,gsize:1,dist:false,pcl:false,stl:false,outline:false,linec:'',linew:1.4,dec:'auto',pre:'',suf:'',legend:'',legendShow:true,legendPos:'top',legendCounts:false,legendNo:false,topn:'none',lcol:'',bubble:'',bmax:22,bcol:'#14212a',bop:.55,fit:true,hic:'#f2a900',hiw:2.6,bgc:'',hscale:1,theme:'light',width:760},text:{title:'',desc:'',notes:'',src:'',by:''}});
+const MKDEF=()=>({house:'AC',scope:'PB',step:1,sets:{},cats:{},stepNames:{},style:{type:'auto',pal:'Teal',bins:5,method:'quantile',breaks:'',rev:false,nodata:'',stroke:'',sw:.6,labels:'name',lwhich:'all',lsize:1,lbold:true,lcolor:'',lhalo:true,lcase:false,leader:true,glabels:false,gsize:1,dist:false,pcl:false,stl:false,outline:false,linec:'',linew:1.4,dec:'auto',pre:'',suf:'',legend:'',legendShow:true,legendPos:'top',legendCounts:false,legendNo:false,topn:'none',lcol:'',bubble:'',bmax:22,bcol:'#14212a',bop:.55,fit:true,hic:'#f2a900',hiw:2.6,bgc:'',hscale:1,theme:'light',width:760},text:{title:'',desc:'',notes:'',src:'',by:''}});
 const DEF=()=>({v:2,app:'results',mk:MKDEF(),notes:{},scope:'IN',house:'AC',level:'ac',mode:'winner',year:{},tab:'snap',pc:{},paint:{},lab:{},custom:{},legend:{},
   look:{stroke:'',sw:.7,bg:'',nofill:'',labels:'auto',lsize:1,halo:true,dist:false,pcb:false,zoom:true},
   focus:{on:false,ids:[],hi:'#ffd152',base:'#a8b0b8'},heat:{pal:'Teal',bins:5,rev:false},text:{title:'',sub:'',src:''},data:{},schemes:[]});
@@ -1126,6 +1131,13 @@ function mkSide(){M.sc=mkScale();const mk=S.mk,D=mset(),filled=[...M.seats.keys(
 function mkBar(){const st=S.mk.style,TL=[['select','Select'],['box','Box'],['paint','Paint'],['erase','Erase'],['text','Text'],['pin','Pin'],['arrow','Arrow']];
   $('#mkbar').innerHTML=`<div class="seg" role="group" aria-label="Map tools">${TL.map(([v,t])=>`<button data-tool="${v}" aria-pressed="${mkTool===v}">${t}</button>`).join('')}</div>${mkTool==='paint'?`<div class="row" style="gap:3px">${QUICK.slice(0,12).map(c=>`<button class="sw" style="background:${c}" data-brush="${c}" aria-pressed="${mkBrush===c}" aria-label="Brush ${c}"></button>`).join('')}</div>`:''}
    <div class="seg" role="group" aria-label="Sheet width">${[['fit','Fit'],[380,'Phone'],[600,'Tablet'],[760,'Desktop'],[1000,'Wide']].map(([w,t])=>`<button data-w="${w}" aria-pressed="${w==='fit'?!!st.fit:!st.fit&&st.width===w}">${t}</button>`).join('')}</div><div class="seg" role="group" aria-label="Sheet colour">${[['light','Light'],['dark','Dark']].map(([v,t])=>`<button data-th="${v}" aria-pressed="${st.theme===v}">${t}</button>`).join('')}</div><button class="btn sm" data-act="resetview">Reset zoom</button>
+   <div class="mk-base" role="group" aria-label="Basics for every map"><b>Basics</b>
+    <label>Labels<span class="seg">${[['none','Off'],['name','Name'],['value','Value'],['both','Name + value']].map(([v,t])=>`<button data-lb="${v}" aria-pressed="${st.labels===v}">${t}</button>`).join('')}</span></label>
+    <label>Show on<span class="seg">${[['all','Every '+unit()],['fit','Where it fits'],['pick','Selected only']].map(([v,t])=>`<button data-lw="${v}" aria-pressed="${st.lwhich===v}">${t}</button>`).join('')}</span></label>
+    <label>Map colour<input type="color" data-bk="nodata" value="${st.nodata||MKT().land}" aria-label="Colour of empty ${unit()}s"></label>
+    <label>Borders<input type="color" data-bk="stroke" value="${st.stroke||MKT().line}" aria-label="Border colour"></label>
+    <label>Label text<input type="color" data-bk="lcolor" value="${st.lcolor||MKT().fg}" aria-label="Label text colour"></label>
+    <span class="mk-reset"><button class="btn sm" data-act="resetlook" title="Colours, labels and layout go back to the standard look. Your values and paint stay.">Reset look</button><button class="btn sm warn" data-act="resetmap" title="Clears every value, paint, label change and note on this map and restores the standard look.">Reset this map</button></span></div>
    <span>${{select:`Click ${unit()}s to select several, then use the panel on the right. Hold Shift and drag to select an area.`,box:`Drag a box over the ${unit()}s you want.`,paint:'Click or drag across the map to paint.',erase:'Click paint or a note to remove it.',text:'Click where the text should go.',pin:'Click where the pin should go.',arrow:'Press where the arrow starts, drag to where it points.'}[mkTool]}</span>`;
   $('#sheet').style.cursor={select:'',box:'crosshair',paint:'crosshair',erase:'crosshair',text:'text',pin:'crosshair',arrow:'crosshair'}[mkTool]}
 function mkRender(intro){mkSide();mkBar();mkDraw(intro);mkListAll()}
@@ -1213,7 +1225,13 @@ sheetEl.addEventListener('pointerleave',()=>tipEl.style.display='none');
 $('#mksteps').addEventListener('click',e=>{const b=e.target.closest('[data-step]');if(b){S.mk.step=+b.dataset.step;mkSide()}});
 $('#mkfoot').addEventListener('click',e=>{const b=e.target.closest('[data-step]');if(b&&!b.disabled){S.mk.step=+b.dataset.step;mkSide()}});
 $('#mkbar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.tool)return mkSetTool(b.dataset.tool);if(b.dataset.brush){mkBrush=b.dataset.brush;mkBar();if(S.mk.step===3)mkSide();return}
-  if(b.dataset.w==='fit')S.mk.style.fit=true;else if(b.dataset.w){S.mk.style.width=+b.dataset.w;S.mk.style.fit=false}else if(b.dataset.th){S.mk.style.theme=b.dataset.th;S.mk.style.bgc=''}else if(b.dataset.act==='resetview'){mkT=d3.zoomIdentity;mkDraw(false);return}mkPrev=new Map();commit();mkBar();mkDraw(false);if(S.mk.step===3)mkSide()});
+  if(b.dataset.lb)S.mk.style.labels=b.dataset.lb;
+  else if(b.dataset.lw){S.mk.style.lwhich=b.dataset.lw;if(S.mk.style.labels==='none')S.mk.style.labels='name';if(b.dataset.lw==='pick'){const D=mset();if(mkSel.size){D.pick={};mkSel.forEach(id=>{D.pick[id]=1;delete D.hide[id]})}else if(!Object.keys(D.pick).length)toast('Select some '+unit()+'s first, then press Selected only.')}}
+  else if(b.dataset.act==='resetlook'){S.mk.style=MKDEF().style;toast('Standard look restored. Undo brings the old one back.')}
+  else if(b.dataset.act==='resetmap'){delete S.mk.sets[mkKey()];S.mk.style=MKDEF().style;S.mk.text=MKDEF().text;mkSel.clear();mkT=d3.zoomIdentity;mkPrev=new Map();commit();mkRender(false);toast('This map is back to blank. Undo brings your work back.');return}
+  else if(b.dataset.w==='fit')S.mk.style.fit=true;else if(b.dataset.w){S.mk.style.width=+b.dataset.w;S.mk.style.fit=false}else if(b.dataset.th){S.mk.style.theme=b.dataset.th;S.mk.style.bgc=''}else if(b.dataset.act==='resetview'){mkT=d3.zoomIdentity;mkDraw(false);return}mkPrev=new Map();commit();mkBar();mkDraw(false);if(S.mk.step===3)mkSide()});
+$('#mkbar').addEventListener('input',e=>{const k=e.target.dataset?.bk;if(!k)return;S.mk.style[k]=e.target.value;mkPrev=new Map();mkDraw(false)});
+$('#mkbar').addEventListener('change',e=>{if(e.target.dataset?.bk){commit();if(S.mk.step===3)mkSide()}});
 mkb.addEventListener('toggle',e=>{const d=e.target;if(d.dataset?.sec)d.open?mkSec.add(d.dataset.sec):mkSec.delete(d.dataset.sec)},true);
 mkb.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(k==='mk.style.width')S.mk.style.fit=false;if(k){set(k,t.type==='checkbox'?t.checked:t.type==='range'?+t.value:t.value);mkSoon();return}
   if(t.dataset.cat){S.mk.cats[t.dataset.cat]=t.value;mkSoon();return}
