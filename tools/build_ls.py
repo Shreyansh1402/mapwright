@@ -36,7 +36,7 @@ for (y,st,no),gg in ge.groupby(['Year','State_Name','Constituency_No']):
     else: pid=find(s_,nm,int(no))
     if not pid: miss[(y,s_,nm)]+=1; continue
     e=election_from_rows(gg,y,'TCPD')
-    if e: e.pop('c',None); pcs[pid]['h'].append(e)
+    if e: e['c']=e.get('c',[])[:2]; pcs[pid]['h'].append(e)  # top four
 l=pd.read_csv(SRC+'/india-votes-data/archive/2024 Parliamentary Elections India.csv',sep=';')
 l['Constituency']=l.Constituency.str.strip(); l['Votes']=pd.to_numeric(l.Votes.astype(str).str.replace(r'[^0-9]','',regex=True),errors='coerce').fillna(0).astype(int)
 l['Party']=l.Party.map(abv_from_name)

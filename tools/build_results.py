@@ -161,8 +161,9 @@ def tcpd_state(code):
 
 def election_from_rows(g, year, src, by=False, with_x=True):
     """g: candidate rows for one seat in one poll (TCPD)."""
-    nota = g[g.Party == 'NOTA']
-    g = g[g.Party != 'NOTA'].sort_values('Votes', ascending=False)
+    isn = (g.Party == 'NOTA') | g.Candidate.astype(str).str.strip().str.lower().isin(['nota', 'none of the above'])  # some by-election rows carry NOTA without a party
+    nota = g[isn]
+    g = g[~isn].sort_values('Votes', ascending=False)
     if not len(g): return None
     w = g.iloc[0]; r = g.iloc[1] if len(g) > 1 else None
     mo = num(w.get('month'))
@@ -387,10 +388,10 @@ for code, (name, tf, slug, seats) in STATES.items():
     for no, a in acs.items():
         a['h'].sort(key=SORTKEY)
         a.pop('_y', None)
-        # keep extra candidates only for the newest general election
+        # the newest general election keeps its top eight, by-elections keep everyone, older general elections their top four
         first = True
         for e in a['h']:
-            if not e.get('b') and not first: e.pop('c', None); e.pop('nv', None)
+            if not e.get('b') and not first and 'c' in e: e['c'] = e['c'][:2]  # older general elections: the top four
             if not e.get('b') and first: first = False
         sm = shp_meta[code].get(no)
         if sm:
