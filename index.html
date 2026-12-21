@@ -454,7 +454,7 @@ const CB=['#0072B2','#E69F00','#009E73','#D55E00','#CC79A7','#56B4E9','#F0E442',
 const QUICK=['#ef4444','#991b1b','#f97316','#eab308','#fde047','#22c55e','#14532d','#14b8a6','#06b6d4','#3b82f6','#1e3a8a','#a855f7','#ec4899','#6b7280','#d1d5db','#111827'];
 const HEAT={Teal:d3.interpolateYlGnBu,Sun:d3.interpolateYlOrRd,Leaf:d3.interpolateGreens,Sky:d3.interpolateBlues,Plum:d3.interpolatePurples,Ember:t=>d3.interpolateInferno(1-t),Viridis:t=>d3.interpolateViridis(1-t),'Red to green':d3.interpolateRdYlGn,'Red to blue':d3.interpolateRdBu};
 const TYPEC={GEN:'#9fb3c0',SC:'#7048e8',ST:'#0ca678'};
-const SRCN={TCPD:'TCPD Lok Dhaba',ECI:'Election Commission results',JD:'Janadesh open data',JDW:'Janadesh open data (winner and runner-up)'};
+const SRCN={TCPD:'TCPD Lok Dhaba',ECI:'Election Commission of India reports',JD:'Janadesh open data',JDW:'Janadesh open data (winner and runner-up)'};
 let FULL={};
 const hash=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h};
 const pcol=p=>!p?'#8b95a1':S.pc[p]||PARTY[p]||AUTO[hash(p)%AUTO.length];
@@ -463,10 +463,10 @@ const chip=p=>`<span class="chip" style="--c:${pcol(p)}" title="${esc(pname(p))}
 
 /* ================= state ================= */
 const MKDEF=()=>({house:'AC',scope:'PB',step:1,sets:{},cats:{},stepNames:{},style:{type:'auto',pal:'Teal',bins:5,method:'quantile',breaks:'',rev:false,nodata:'',stroke:'',sw:.6,labels:'name',lwhich:'all',lsize:1,lbold:true,lcolor:'',lhalo:true,lcase:false,leader:true,glabels:false,gsize:1,dist:false,pcl:false,stl:false,outline:false,linec:'',linew:1.4,dec:'auto',pre:'',suf:'',legend:'',legendShow:true,legendPos:'top',legendCounts:false,legendNo:false,topn:'none',lcol:'',bubble:'',bmax:22,bcol:'#14212a',bop:.55,fit:true,hic:'#f2a900',hiw:2.6,bgc:'',hscale:1,theme:'light',width:760},text:{title:'',desc:'',notes:'',src:'',by:''}});
-const DEF=()=>({v:2,app:'results',mk:MKDEF(),notes:{},scope:'IN',house:'AC',level:'ac',mode:'winner',year:{},tab:'snap',pc:{},paint:{},lab:{},custom:{},legend:{},
+const DEF=()=>({v:2,app:'results',mk:MKDEF(),notes:{},byel:false,scope:'IN',house:'AC',level:'ac',mode:'winner',year:{},tab:'snap',pc:{},paint:{},lab:{},custom:{},legend:{},
   look:{stroke:'',sw:.7,bg:'',nofill:'',labels:'auto',lsize:1,halo:true,dist:false,pcb:false,zoom:true},
   focus:{on:false,ids:[],hi:'#ffd152',base:'#a8b0b8'},heat:{pal:'Teal',bins:5,rev:false},text:{title:'',sub:'',src:''},data:{},schemes:[]});
-let S=DEF(),V=null,IDX=null,LSD=null,sel=null,tool='select',brush='#ef4444',hiParty=null,listQ='',listSort='no',painting=false,lastPaint=null,dl=null,SEARCH=null;
+let S=DEF(),V=null,IDX=null,LSD=null,sel=null,selBy=null,selByNext=null,seatTbl=false,tool='select',brush='#ef4444',hiParty=null,listQ='',listSort='no',painting=false,lastPaint=null,dl=null,SEARCH=null;
 const GEO={},RES={},ctx={T:d3.zoomIdentity};
 const hist={stack:[],i:-1};
 function commit(){const j=JSON.stringify(S);if(hist.stack[hist.i]===j)return;hist.stack=hist.stack.slice(0,hist.i+1);hist.stack.push(j);if(hist.stack.length>40)hist.stack.shift();hist.i=hist.stack.length-1;try{localStorage.setItem('mapwright-v2',j.length<900000?j:JSON.stringify({...S,data:{},mk:{...S.mk,sets:{}}}))}catch(e){}hbtn()}
@@ -475,7 +475,12 @@ async function travel(d){const j=hist.stack[hist.i+d];if(!j)return;hist.i+=d;con
 const sheet=()=>S.look.bg||getComputedStyle(document.documentElement).getPropertyValue('--sheet').trim()||'#fff';
 const nofill=()=>S.look.nofill||(lum(sheet())<.4?'#1c2c3b':'#dfe6ea');
 const mix=(c,t)=>d3.interpolateRgb(sheet(),c)(t);
-const E=r=>!r?null:r.h?(r.h.find(h=>h.y===V.year&&!h.b)||null):r.e;
+// G: the general election of the year on show. termBy: by-elections held after it and before the next general election, newest first.
+const G=r=>!r?null:r.h?(r.h.find(h=>h.y===V.year&&!h.b)||null):r.e;
+const termBy=r=>{if(!r?.h)return[];const i=r.h.findIndex(h=>h.y===V.year&&!h.b);if(i<0)return[];let j=i;while(j>0&&r.h[j-1].b)j--;return r.h.slice(j,i)};
+// E: the result a seat is coloured and counted by. With "count by-elections" on, that is the latest by-election of the term where there was one.
+const E=r=>{if(!r)return null;if(!r.h)return S.byel&&r.eb?r.eb:r.e;const g=G(r);return g&&S.byel?termBy(r)[0]||g:g};
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],fdate=d=>{if(!d)return'';const[y,m,dd]=d.split('-');return`${+dd} ${MON[m-1]} ${y}`};
 const Pv=r=>r&&r.h?(r.h.find(h=>h.y<V.year&&!h.b)||null):null;
 const gkey=r=>!r||V.kind!=='ST'?null:S.level==='district'?(r.dist||'Unknown'):S.level==='pc'?(r.pc||'Unknown'):null;
 const seatWord=()=>V.kind==='PC'?'PC':'AC';
@@ -486,22 +491,24 @@ function fixGeom(f){const g=f.geometry;if(!g)return f;const big=poly=>d3.geoArea
   if(g.type==='Polygon'){if(!fix(g.coordinates))f.geometry={type:'MultiPolygon',coordinates:[]}}else if(g.type==='MultiPolygon')g.coordinates=g.coordinates.filter(fix);return f}
 const feats=(topo,obj)=>topojson.feature(topo,obj).features.map(fixGeom);
 function busy(on,txt){$('#busytxt').textContent=txt||'Loading the map';$('#busy').classList.toggle('on',!!on)}
-const hashName=()=>S.app==='maker'?'blank-maps':S.house==='PC'?'lok-sabha':S.scope==='IN'?'':'ac-'+S.scope.toLowerCase();
+const hashName=()=>S.app==='maker'?'blank-maps':S.house==='PC'?(S.scope==='IN'?'lok-sabha':'ls-'+S.scope.toLowerCase()):S.scope==='IN'?'':'ac-'+S.scope.toLowerCase();
 function setHash(){try{const n=hashName();if(location.hash.slice(1)===n)return;if(n)location.hash=n;else history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
 async function openView(intro=true){
-  busy(true,S.house==='PC'?'Loading Lok Sabha seats':S.scope==='IN'?'Loading every assembly seat':'Loading '+(IDX.states.find(s=>s.code===S.scope)?.name||''));
+  if(S.scope!=='IN'&&!areas().some(a=>a.code===S.scope&&(S.house==='PC'||a.ac)))S.scope='IN';
+  busy(true,S.house==='PC'?'Loading Lok Sabha seats'+(S.scope==='IN'?'':' of '+(areas().find(a=>a.code===S.scope)?.name||'')):S.scope==='IN'?'Loading every assembly seat':'Loading '+(IDX.states.find(s=>s.code===S.scope)?.name||''));
   try{
     if(S.house==='PC'){
       GEO.PC??=await J('geo/pc.json');LSD??=await J('res/LS.json');Object.assign(FULL,LSD.full);
-      const topo=GEO.PC,obj=topo.objects[Object.keys(topo.objects)[0]];
-      V={key:'PC',kind:'PC',topo,obj,years:LSD.years,recs:new Map(),feats:[],name:'India',sub:'Lok Sabha'};
-      feats(topo,obj).forEach(f=>{const p=LSD.pcs[f.properties.pc_id],id='P-'+f.properties.pc_id;V.feats.push({id:p?id:null,f,void:!p,st:f.properties.st_name});if(p)V.recs.set(id,{id,no:p.no,name:p.n,st:p.st,type:p.t,h:p.h})});
+      const topo=GEO.PC,all=topo.objects[Object.keys(topo.objects)[0]],stn=S.scope==='IN'?null:areas().find(a=>a.code===S.scope)?.name||null,keep=[];
+      V={key:'PC',kind:'PC',topo,obj:all,years:LSD.years,recs:new Map(),feats:[],name:stn||'India',sub:'Lok Sabha',one:stn};
+      feats(topo,all).forEach((f,i)=>{const p=LSD.pcs[f.properties.pc_id],id='P-'+f.properties.pc_id;if(stn&&(!p||p.st!==stn))return;keep.push(all.geometries[i]);V.feats.push({id:p?id:null,f,void:!p,st:f.properties.st_name});if(p)V.recs.set(id,{id,no:p.no,name:p.n,st:p.st,type:p.t,h:p.h})});
+      if(stn)V.obj={type:'GeometryCollection',geometries:keep};
     }else if(S.scope==='IN'){
       GEO.IN??=await J('geo/india-ac.json');
       const topo=GEO.IN,obj=topo.objects[Object.keys(topo.objects)[0]],by=Object.fromEntries(IDX.states.map(s=>[s.code,s]));
       V={key:'IN',kind:'IN',topo,obj,years:[],recs:new Map(),feats:[],name:'India',sub:'Every assembly seat'};
       feats(topo,obj).forEach(f=>{const p=f.properties,s=by[p.st],w=s&&p.no?s.w[p.no]:null,id=w?`${p.st}-${p.no}`:null;V.feats.push({id,f,void:!id,st:p.st});
-        if(id)V.recs.set(id,{id,no:p.no,code:p.st,name:w[2],st:s.name,e:{y:s.latest,w:['',w[0],null,null],mp:w[1]}})});
+        const bw=s?.bw?.[p.no];if(id)V.recs.set(id,{id,no:p.no,code:p.st,name:w[2],st:s.name,e:{y:s.latest,w:['',w[0],null,null],mp:w[1]},eb:bw?{y:bw[2],b:1,w:['',bw[0],null,null],mp:bw[1]}:null})});
     }else{
       const c=S.scope;[GEO[c],RES[c]]=await Promise.all([GEO[c]||J(`geo/st/${c}.json`),RES[c]||J(`res/${c}.json`)]);
       const topo=GEO[c],obj=topo.objects[Object.keys(topo.objects)[0]],R=RES[c];
@@ -514,7 +521,7 @@ async function openView(intro=true){
     if(V.kind!=='ST')S.level='ac';
     const ok={IN:['winner','margin','data','blank'],PC:['winner','margin','change','share','turnout','type','data','blank'],ST:['winner','margin','change','share','turnout','type','region','data','blank']}[V.kind];
     if(!ok.includes(S.mode)||(S.mode==='data'&&!S.data[V.key]))S.mode='winner';
-    if(sel&&!(sel.k==='seat'&&V.recs.has(sel.id)))sel=null;hiParty=null;listQ='';
+    if(sel&&!(sel.k==='seat'&&V.recs.has(sel.id)))sel=null;hiParty=null;listQ='';selBy=null;
     setHash()
     drawMap(intro);renderAll();
   }catch(err){toast(err.message||'Could not load the data.')}
@@ -553,7 +560,7 @@ function fillOf(x){const r=V.recs.get(x.id);if(S.focus.on)return S.focus.ids.inc
   if(V.kind==='ST'&&S.level!=='ac'&&['winner','margin','change'].includes(S.mode))return groupFill(gkey(r));return baseFill(r)}
 function tally(recs){const t=new Map();(recs||[...V.recs.values()]).forEach(r=>{const e=E(r);if(e)t.set(e.w[1],(t.get(e.w[1])||0)+1)});return[...t].sort((a,b)=>b[1]-a[1])}
 function prevTally(){const t=new Map();V.recs.forEach(r=>{const e=Pv(r);if(e)t.set(e.w[1],(t.get(e.w[1])||0)+1)});return t}
-function viewTally(){if(V.kind==='IN'){const t=new Map();IDX.states.forEach(s=>s.tally.forEach(([p,n])=>t.set(p,(t.get(p)||0)+n)));return[...t].sort((a,b)=>b[1]-a[1])}return tally()}
+function viewTally(){if(V.kind==='IN'){const t=new Map();IDX.states.forEach(s=>{s.tally.forEach(([p,n])=>t.set(p,(t.get(p)||0)+n));if(S.byel)Object.entries(s.bw||{}).forEach(([no,b])=>{const g=s.w[no]?.[0];if(g&&g!==b[0]){t.set(g,t.get(g)-1);t.set(b[0],(t.get(b[0])||0)+1)}})});return[...t].filter(d=>d[1]>0).sort((a,b)=>b[1]-a[1])}return tally()}
 
 /* ================= map ================= */
 function drawMap(intro){
@@ -628,7 +635,7 @@ function renderLegend(){const L=legendModel(),el=$('#legend');const it=o=>`<butt
 
 /* ================= chrome ================= */
 function renderTop(){const st=IDX.states.find(s=>s.code===S.scope);
-  $('#scopeBtn').innerHTML=`${esc(S.house==='PC'?'India':st?st.name:'India')}<small>${S.house==='PC'?'543 seats':st?st.seats+' seats':nf(d3.sum(IDX.states,s=>s.seats))+' seats'}</small><i></i>`;
+  $('#scopeBtn').innerHTML=`${esc(S.house==='PC'?V.one||'India':st?st.name:'India')}<small>${S.house==='PC'?V.recs.size+(V.recs.size===1?' seat':' seats'):st?st.seats+' seats':nf(d3.sum(IDX.states,s=>s.seats))+' seats'}</small><i></i>`;
   $$('#house button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.h===S.house));
   $('#years').innerHTML=V.years.length?V.years.map(y=>`<button data-y="${y}" aria-pressed="${y===V.year}">${y}</button>`).join(''):'<span>Latest result in each state</span>';
   hbtn()}
@@ -637,6 +644,7 @@ function renderBar(){const opt=(v,t,cur)=>`<option value="${v}" ${cur===v?'selec
   $('#mapbar').innerHTML=`${k==='ST'?`<div class="seg" id="level" role="group" aria-label="Map level">${[['ac','AC'],['district','District'],['pc','PC']].map(([v,t])=>`<button data-l="${v}" aria-pressed="${S.level===v}">${t}</button>`).join('')}</div>`:''}
    <label>Colour by <select id="mode">${modes.map(([v,t])=>opt(v,t,m)).join('')}</select></label>
    <label>Labels <select id="labels">${[['auto','Names that fit'],['no','Seat numbers'],['party','Party'],['winner','Name and winner'],['value','Name and value'],['none','None']].map(([v,t])=>opt(v,t,S.look.labels)).join('')}</select></label>
+   <label title="Colour and count each seat by its latest by-election, where one has been held since the general election on show"><input type="checkbox" id="byel" ${S.byel?'checked':''}>Count by-elections</label>
    ${k==='ST'&&S.level==='ac'?`<label><input type="checkbox" id="ovd" ${S.look.dist?'checked':''}>District lines</label><label><input type="checkbox" id="ovp" ${S.look.pcb?'checked':''}>Lok Sabha lines</label>`:''}`;
   const I={select:'M5 3l13 7-6 2-2 6z',paint:'M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z',erase:'M4 15l9-10 7 6-8 9H8z M8 20h12',focus:'M12 4v3 M12 17v3 M4 12h3 M17 12h3 M12 9a3 3 0 1 0 .1 0'};
   $('#tools').innerHTML=[['select','Select and pan (V)'],['paint','Paint seats (B)'],['erase','Erase paint (E)'],['focus','Spotlight seats (F)']].map(([t,l])=>`<button data-tool="${t}" title="${l}" aria-label="${l}" aria-pressed="${tool===t}"><svg viewBox="0 0 24 24"><path d="${I[t]}"/></svg></button>`).join('')+`<hr><button data-z="1.6" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M12 5v14 M5 12h14"/></svg></button><button data-z="0.625" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button data-z="0" title="Fit the whole map" aria-label="Fit the whole map"><svg viewBox="0 0 24 24"><path d="M4 9V4h5 M20 9V4h-5 M4 15v5h5 M20 15v5h-5"/></svg></button>`;
@@ -666,27 +674,47 @@ function partyRows(t,prev,max=9){const tot=d3.sum(t,d=>d[1]);return t.slice(0,ma
 function summaryHTML(){const t=viewTally(),total=V.kind==='IN'?d3.sum(t,d=>d[1]):V.recs.size,prev=V.kind!=='IN'&&V.years.includes(V.year)&&V.years.indexOf(V.year)<V.years.length-1?prevTally():null;
   const es=[...V.recs.values()].map(r=>({r,e:E(r)})).filter(o=>o.e),to=es.map(o=>o.e.to).filter(v=>v!=null),mg=es.filter(o=>o.e.mp!=null).sort((a,b)=>a.e.mp-b.e.mp),flip=V.kind!=='IN'?es.filter(o=>{const p=Pv(o.r);return p&&p.w[1]!==o.e.w[1]}).length:null;
   const src=V.kind==='ST'?SRCN[V.R.src[V.year]]:V.kind==='PC'?(V.year===2024?SRCN.ECI:SRCN.TCPD):'';
-  let h=`<div><div class="kicker">${V.kind==='PC'?'Lok Sabha general election':V.kind==='IN'?'Assembly seats across India':'Assembly election'}${V.year?' · '+V.year:''}</div><h2>${esc(V.kind==='IN'?'Who holds every state':V.name)}</h2></div>
+  let h=`<div><div class="kicker">${V.kind==='PC'?'Lok Sabha general election':V.kind==='IN'?'Assembly seats across India':'Assembly election'}${V.year?' · '+V.year:''}${S.byel?' · by-elections counted':''}</div><h2>${esc(V.kind==='IN'?'Who holds every state':V.name)}</h2>${V.kind==='PC'&&V.one?`<p>${V.recs.size} Lok Sabha ${V.recs.size===1?'seat':'seats'}. <button class="link" data-lst="IN" style="border:0;background:none;padding:0;color:var(--accent);cursor:pointer;font:inherit;text-decoration:underline">See all of India</button></p>`:''}</div>
    <div class="card">${hemi(t,total,V.kind==='IN')}${partyRows(t,prev)}${prev?`<p style="margin-top:6px">Change is against ${V.years[V.years.indexOf(V.year)+1]}.</p>`:''}</div>
    <div class="tiles">${to.length?`<div class="tile"><b>${pf(d3.mean(to))}</b><span>average turnout</span></div>`:''}${mg.length?`<div class="tile"><b>${pf(d3.median(mg,o=>o.e.mp))}</b><span>typical winning margin</span></div>`:''}${flip!=null&&prev?`<div class="tile"><b data-count="${flip}">0</b><span>seats changed hands</span></div>`:''}${mg.length&&V.kind!=='IN'?`<div class="tile"><b>${esc(mg[0].r.name)}</b><span>closest seat, ${mg[0].e.m!=null?nf(mg[0].e.m)+' votes':pf(mg[0].e.mp)}</span></div>`:''}</div>`;
   if(V.kind==='ST'){(V.R.notes||[]).forEach(n=>h+=`<div class="note">${esc(n)}</div>`);
-    if(V.R.post){const p=V.R.post;h+=`<h3>${p.y} election, new seats</h3><div class="card"><div class="row" style="margin-bottom:8px">${p.tally.slice(0,8).map(([a,n])=>`${chip(a)}<b>${n}</b>`).join(' ')}</div><details><summary class="link">Show all ${p.seats.length} seats</summary><div class="tw" style="margin-top:8px"><table class="t"><tr><th class="n">No</th><th>Seat</th><th>Winner</th><th>Party</th><th class="n">Margin</th></tr>${p.seats.map(s=>`<tr><td class="n">${s.no}</td><td>${esc(s.n)}</td><td>${esc(s.w[0])}</td><td>${chip(s.w[1])}</td><td class="n">${pf(s.mp)}</td></tr>`).join('')}</table></div></details></div>`}}
+    if(V.R.post){const p=V.R.post;h+=`<h3>${p.y} election, new seats</h3><div class="card"><div class="row" style="margin-bottom:8px">${p.tally.slice(0,8).map(([a,n])=>`${chip(a)}<b>${n}</b>`).join(' ')}</div><details><summary class="link">Show all ${p.seats.length} seats</summary><div class="tw" style="margin-top:8px"><table class="t"><tr><th class="n">No</th><th>Seat</th><th>Winner</th><th>Party</th><th class="n">Margin</th></tr>${p.seats.map(s=>`<tr><td class="n">${s.no}</td><td>${esc(s.n)}</td><td>${esc(s.w[0])}${s.by?`<small style="display:block;color:var(--muted)">by-election ${s.by[0].dt?fdate(s.by[0].dt):s.by[0].y}: ${esc(s.by[0].w[0])} (${esc(s.by[0].w[1])}), ${nf(s.by[0].w[2])} votes, ${pf(s.by[0].w[3])}</small>`:''}</td><td>${chip(s.w[1])}</td><td class="n">${pf(s.mp)}</td></tr>`).join('')}</table></div></details></div>`}}
   if(V.kind==='IN')h+=`<h3>State by state</h3><div class="tw" style="max-height:none"><table class="t"><tr><th>State</th><th class="n">Year</th><th>Largest party</th><th class="n">Seats</th></tr>${IDX.states.map(s=>`<tr class="cl" data-st="${s.code}"><td>${esc(s.name)}</td><td class="n">${s.latest}</td><td>${chip(s.tally[0][0])}</td><td class="n">${s.tally[0][1]} / ${s.seats}</td></tr>`).join('')}</table></div><p>Click a state, or any seat on the map, to open it.</p>`;
-  else h+=`<p>Click any seat on the map or in the list to see who won, by how much, and who held it before.</p>`;
-  return h+aboutHTML(src)}
-function aboutHTML(src){return`<details class="note"><summary>About this data${src?': '+esc(src):''}</summary><p style="margin-top:6px">Results come from three open collections: TCPD Indian Elections Data v2.0 (Trivedi Centre for Political Data, Ashoka University) for elections up to 2023, Election Commission of India results gathered by the india-votes-data project for 2022 to 2026, and the Janadesh open data files for nine elections in 2023 and 2024. Boundaries are the DataMeet community maps, drawn for the 2008 delimitation. By-elections after early 2023 are not included, so a seat's newest row is its last general election unless a by-election is listed.</p></details>`}
-function seatHTML(r){const e=E(r),hs=r.h||[],gen=hs.filter(h=>!h.b),x=V.byId.get(r.id);
+  else{if(V.kind==='PC'&&!V.one){const by=d3.rollups([...V.recs.values()],rs=>tally(rs),r=>r.st).sort((a,b)=>d3.ascending(a[0],b[0]));
+      h+=`<h3>State by state</h3><div class="tw" style="max-height:none"><table class="t"><tr><th>State</th><th class="n">Seats</th><th>Largest party</th><th>Others</th></tr>${by.map(([st,t])=>{const code=areas().find(a=>a.name===st)?.code;return`<tr class="cl" ${code?`data-lst="${code}"`:''}><td>${esc(st)}</td><td class="n">${d3.sum(t,d=>d[1])}</td><td>${t.length?chip(t[0][0])+' <b>'+t[0][1]+'</b>':'–'}</td><td>${t.slice(1,4).map(([p,n])=>chip(p)+' '+n).join(' ')}</td></tr>`}).join('')}</table></div><p>Click a state for its own Lok Sabha page: tally, vote share and every seat.</p>`}
+    h+=partyVotes()+seatTable()+`<p>Click any seat on the map or in the list to see who won, by how much, and who held it before.</p>`}
+  return h+byHTML()+aboutHTML(src)}
+function byRows(){const out=[];V.recs.forEach(r=>termBy(r).forEach(b=>{const i=r.h.indexOf(b);out.push({r,b,i,p:r.h[i+1]})}));return out.sort((a,b)=>String(b.b.dt||b.b.y).localeCompare(String(a.b.dt||a.b.y)))}
+function byHTML(){const tick=t=>`<label style="display:flex;gap:7px;align-items:center;font-size:13px;margin:7px 0 2px;color:var(--ink)"><input type="checkbox" data-byel ${S.byel?'checked':''}>${t}</label>`;
+  if(V.kind==='IN'){const n=d3.sum(IDX.states,s=>Object.keys(s.bw||{}).length),ch=d3.sum(IDX.states,s=>Object.entries(s.bw||{}).filter(([no,b])=>s.w[no]&&s.w[no][0]!==b[0]).length);
+    return n?`<h3>By-elections</h3><div class="card"><p style="color:var(--ink)"><b>${n}</b> seats have had a by-election since their state's last general election. <b>${ch}</b> of them are now held by a different party.</p>${tick('Count by-elections on the map and in the totals')}<p>Open a state to see each by-election with every candidate's votes and vote share.</p></div>`:''}
+  if(!V.year)return'';const L=byRows();if(!L.length)return`<h3>By-elections since ${V.year}</h3><div class="note">None on record for this term.</div>`;
+  const ch=L.filter(o=>o.p&&o.p.w[1]!==o.b.w[1]).length;
+  return`<h3>By-elections since ${V.year}</h3><div class="card"><p style="color:var(--ink)"><b>${L.length}</b> held, <b>${ch}</b> changed hands.</p>${tick('Count them on the map and in the totals')}
+   <div class="tw" style="margin-top:8px"><table class="t"><tr><th>When</th><th>Seat</th><th>Winner</th><th>Party</th><th class="n">Votes</th><th class="n">Share</th></tr>${L.map(o=>`<tr class="cl" data-id="${o.r.id}" data-by="${o.i}"><td>${o.b.dt?fdate(o.b.dt):o.b.y}</td><td>${esc(o.r.name)}${o.b.why?`<small style="display:block;color:var(--muted)">${esc(o.b.why)}</small>`:''}</td><td>${esc(o.b.w[0]||'–')}</td><td>${chip(o.b.w[1])}${o.p&&o.p.w[1]!==o.b.w[1]?`<small style="display:block;color:var(--muted)">gain from ${esc(o.p.w[1])}</small>`:''}</td><td class="n">${o.b.u?'unopposed':nf(o.b.w[2])}</td><td class="n">${pf(o.b.w[3])}</td></tr>`).join('')}</table></div><p>Click a row for every candidate's votes and vote share.</p></div>`}
+function seatRows(){const rows=[...V.recs.values()].sort((a,b)=>V.kind==='PC'&&!V.one?d3.ascending(a.st,b.st)||a.no-b.no:a.no-b.no);
+  return`<table class="t"><tr><th class="n">No</th><th>Seat</th><th>Winner</th><th>Party</th><th class="n">Votes</th><th class="n">Share</th><th class="n">Margin</th><th>Second</th><th class="n">Turnout</th></tr>${rows.map(r=>{const e=E(r);return e?`<tr class="cl" data-id="${r.id}"><td class="n">${r.no}</td><td>${esc(r.name)}${e.b?'<small style="display:block;color:var(--muted)">by-election</small>':''}</td><td>${esc(e.w[0]||'–')}</td><td>${chip(e.w[1])}</td><td class="n">${nf(e.w[2])}</td><td class="n">${pf(e.w[3])}</td><td class="n">${e.u?'unopposed':pf(e.mp)}</td><td>${e.r?chip(e.r[1]):'–'}</td><td class="n">${pf(e.to)}</td></tr>`:`<tr><td class="n">${r.no}</td><td>${esc(r.name)}</td><td colspan="7" style="color:var(--muted)">no result for ${V.year}</td></tr>`}).join('')}</table>`}
+function seatTable(){if(V.kind==='IN')return'';const open=seatTbl||(V.kind==='PC'&&V.one&&V.recs.size<=45);
+  return`<details class="note" data-lazy="seats" ${open?'open':''}><summary>Seat by seat: all ${V.recs.size} ${V.recs.size===1?'seat':'seats'}</summary><div class="tw lz" style="margin-top:8px;max-height:480px">${open?seatRows():''}</div></details>`}
+function partyVotes(){if(V.kind==='IN')return'';const es=[...V.recs.values()].map(E).filter(e=>e&&!e.u&&e.vv);if(es.length<1||es.filter(e=>e.c).length<es.length*.8)return'';
+  const m=new Map(),tot=d3.sum(es,e=>e.vv);es.forEach(e=>[e.w,e.r,...(e.c||[])].filter(Boolean).forEach((c,i)=>{const o=m.get(c[1])||{v:0,w:0};o.v+=c[2]||0;if(!i)o.w++;m.set(c[1],o)}));
+  const rows=[...m].sort((a,b)=>b[1].v-a[1].v).slice(0,10);
+  return`<h3>Votes by party</h3><div class="card"><div class="tw" style="max-height:none"><table class="t"><tr><th>Party</th><th class="n">Won</th><th class="n">Votes</th><th class="n">Share</th></tr>${rows.map(([p,o])=>`<tr><td>${chip(p)}</td><td class="n">${o.w}</td><td class="n">${nf(o.v)}</td><td class="n">${pf(100*o.v/tot)}</td></tr>`).join('')}</table></div><p>Adds up the leading candidates in each seat (up to eight), so a small party's total can miss seats where it finished lower. Share is of all valid votes${S.byel?', with by-election results swapped in':''}.</p></div>`}
+function aboutHTML(src){return`<details class="note"><summary>About this data${src?': '+esc(src):''}</summary><p style="margin-top:6px">Results come from open collections: TCPD Indian Elections Data v2.0 (Trivedi Centre for Political Data, Ashoka University) for elections up to May 2023, and the Election Commission of India's statistical reports and by-election index cards, as packaged by the in-rolls eci_results project, for general elections from late 2023 and by-elections from March 2022 to October 2026. Winners were cross-checked against the india-votes-data project's copy of the Commission's results pages. Boundaries are the DataMeet community maps, drawn for the 2008 delimitation.</p></details>`}
+function seatHTML(r){const e0=E(r),hs=r.h||[],e=(selBy!=null&&hs[selBy])||e0,gen=hs.filter(h=>!h.b),x=V.byId.get(r.id);
   let streak='';if(gen.length>1){const cur=gen[0].w[1];let i=0;while(i<gen.length&&gen[i].w[1]===cur)i++;streak=i===gen.length?`${cur} has won every general election here since ${gen.at(-1).y}.`:i===1?`Changed hands in ${gen[0].y}: ${gen[1].w[1]} to ${cur}.`:`${cur} has held it since ${gen[i-1].y}.`}
   let h=`<div><div class="row"><span class="tag gold">${seatWord()} ${r.no}</span>${r.type&&r.type!=='GEN'?`<span class="tag">${esc(r.type)} reserved</span>`:''}${x?'':'<span class="tag">no boundary on map</span>'}<button class="btn sm pri" data-act="profile" style="margin-left:auto">One-page profile</button><button class="btn sm ghost" data-act="back">Close</button></div>
     <h2 style="margin-top:6px">${esc(r.name)}</h2><p>${[r.dist&&r.dist+' district',r.pc&&r.pc+' Lok Sabha seat',r.reg,V.kind==='PC'&&r.st].filter(Boolean).map(esc).join(' · ')}</p></div>`;
-  if(e){const c=pcol(e.w[1]),cands=[e.w,e.r,...(e.c||[])].filter(Boolean),mx=e.w[2]||1;
-    h+=`<div class="card win" style="--c:${c}"><div class="kicker">Winner, ${e.y}${e.b?' by-election':''}</div><h4>${esc(e.w[0]||'Name not in source')}</h4><div class="row">${chip(e.w[1])}<span style="color:var(--muted);font-size:12.5px">${esc(pname(e.w[1]))}</span></div>
-      <p style="margin-top:8px;color:var(--ink)">${e.m!=null?`Won by <b>${nf(e.m)}</b> votes${e.mp!=null?`, a margin of <b>${pf(e.mp)}</b>`:''}.`:''} ${esc(streak)}</p></div>
-     <div class="card"><div class="bars">${cands.map((cd,i)=>`<div class="bar" style="--c:${pcol(cd[1])};--i:${i}"><span class="nm"><b>${esc(cd[0]||cd[1])}</b> <small style="color:var(--muted)">${esc(cd[1])}</small></span><span class="v">${nf(cd[2])}${cd[3]!=null?' · '+pf(cd[3]):e.vv&&cd[2]?' · '+pf(100*cd[2]/e.vv):''}</span><span class="track"><i style="width:${cd[2]?Math.max(2,100*cd[2]/mx):0}%"></i></span></div>`).join('')}</div></div>
+  if(e){const c=pcol(e.w[1]),cands=[e.w,e.r,...(e.c||[])].filter(Boolean),mx=e.w[2]||1,rest=e.vv?e.vv-d3.sum(cands,q=>q[2]||0)-(e.nv||0):0,rows=[...cands];
+    if(e.nv!=null)rows.push(['None of the above','NOTA',e.nv]);if(rest>0&&e.nc>cands.length)rows.push([`${e.nc-cands.length} other candidate${e.nc-cands.length===1?'':'s'}`,'',rest]);
+    const bar=(cd,i)=>`<div class="bar" style="--c:${cd[1]&&cd[1]!=='NOTA'?pcol(cd[1]):'#8b95a1'};--i:${Math.min(i,10)}"><span class="nm"><b>${esc(cd[0]||cd[1])}</b> <small style="color:var(--muted)">${esc(cd[1])}</small></span><span class="v">${nf(cd[2])}${cd[3]!=null?' · '+pf(cd[3]):e.vv&&cd[2]?' · '+pf(100*cd[2]/e.vv):''}</span><span class="track"><i style="width:${cd[2]?Math.max(2,100*cd[2]/mx):0}%"></i></span></div>`;
+    h+=`<div class="card win" style="--c:${c}"><div class="kicker">Winner, ${e.b?'by-election'+(e.dt?' of '+fdate(e.dt):' '+e.y):e.y}</div><h4>${esc(e.w[0]||'Name not in source')}</h4><div class="row">${chip(e.w[1])}<span style="color:var(--muted);font-size:12.5px">${esc(pname(e.w[1]))}</span></div>
+      <p style="margin-top:8px;color:var(--ink)">${e.u?'Elected unopposed, so no poll was held. ':''}${e.m!=null?`Won by <b>${nf(e.m)}</b> votes${e.mp!=null?`, a margin of <b>${pf(e.mp)}</b>`:''}.`:''}${e.b&&e.why?` The by-election followed: ${esc(e.why.toLowerCase())}.`:''} ${e.b?'':esc(streak)}</p></div>
+     ${e.u?'':`<div class="card"><div class="bars">${rows.slice(0,8).map(bar).join('')}</div>${rows.length>8?`<details style="margin-top:6px"><summary class="link">Show all ${rows.length} rows</summary><div class="bars" style="margin-top:6px">${rows.slice(8).map((q,i)=>bar(q,i+8)).join('')}</div></details>`:''}</div>`}
      <div class="tiles">${e.to!=null?`<div class="tile"><b>${pf(e.to)}</b><span>turnout</span></div>`:''}${e.el?`<div class="tile"><b>${nf(e.el)}</b><span>registered voters</span></div>`:''}${e.vv?`<div class="tile"><b>${nf(e.vv)}</b><span>valid votes</span></div>`:''}${e.nc?`<div class="tile"><b>${e.nc}</b><span>candidates</span></div>`:''}</div>`;
     if(e.x){const X=e.x,bits=[X.a&&X.a+' years old',X.s&&{M:'Man',F:'Woman',O:'Other'}[X.s],X.e,X.p,X.n&&(X.n===1?'First term':X.n+' terms won'),X.i&&'Sitting member re-elected',X.t&&'Switched party since last contest'].filter(Boolean);if(bits.length)h+=`<div class="note"><b style="color:var(--ink)">About the winner:</b> ${bits.map(esc).join(' · ')}</div>`}}
   else h+=`<div class="note">No result for ${V.year} on record for this seat.</div>`;
-  if(hs.length)h+=`<h3>Past elections</h3><div class="card" style="padding:4px 9px">${hs.map(q=>`<button class="hrow" ${q.b?'':`data-y="${q.y}"`} aria-current="${!q.b&&q.y===V.year}" style="${hs[0]===q?'border-top:0':''}"><span class="yy">${q.y}${q.b?'<small>by-election</small>':''}</span><span class="who"><span>${esc(q.w[0]||'—')}</span><small>${q.r?'beat '+esc(q.r[0]||q.r[1])+' ('+esc(q.r[1])+')':''}${q.mp!=null?' by '+pf(q.mp):''}${q.to!=null?' · turnout '+pf(q.to):''}</small></span>${chip(q.w[1])}</button>`).join('')}</div>`;
+  if(hs.length)h+=`<h3>Every election here</h3><p style="margin:-2px 0 6px">Click a row, by-elections included, to see its votes above.</p><div class="card" style="padding:4px 9px">${hs.map((q,i)=>`<button class="hrow" ${q.b?`data-by="${i}"`:`data-y="${q.y}" data-hi="${i}"`} aria-current="${q===e}" style="${i?'':'border-top:0'}"><span class="yy">${q.y}${q.b?'<small>by-election</small>':''}</span><span class="who"><span>${esc(q.w[0]||'—')}</span><small>${q.u?'elected unopposed':(q.r?'beat '+esc(q.r[0]||q.r[1])+' ('+esc(q.r[1])+')':'')+(q.mp!=null?' by '+pf(q.mp):'')}${q.to!=null?' · turnout '+pf(q.to):''}${q.b&&q.dt?' · '+fdate(q.dt):''}</small></span>${chip(q.w[1])}</button>`).join('')}</div>`;
   h+=`<h3>This seat on the map</h3><div class="group"><label class="f"><span>Paint colour</span><span class="row"><input type="color" class="cin" id="seat-col" value="${esc(S.paint[r.id]||brush)}"><button class="btn sm" data-act="unpaint" ${S.paint[r.id]?'':'disabled'}>Clear</button>${x?'<button class="btn sm" data-act="zoomsel">Zoom to seat</button>':''}</span></label><label class="f"><span>Label text</span><input type="text" id="seat-lab" value="${esc(S.custom[r.id]||'')}" placeholder="Always show this on the map"></label></div>`;
   return h+aboutHTML(e&&SRCN[e.s])}
 function groupHTML(k){const rs=[...V.recs.values()].filter(r=>gkey(r)===k),t=tally(rs);
@@ -760,10 +788,10 @@ function renderPanel(){$('#tabs').innerHTML=TABS.map(([k,t])=>`<button role="tab
   b.scrollTop=keep;countUp(b)}
 
 /* ================= selection and navigation ================= */
-async function selectSeat(id,zoom=true){if(!V.recs.has(id))return;sel={k:'seat',id};S.tab='snap';drawSel();renderPanel();renderList();const x=V.byId.get(id);if(x?.b&&zoom&&S.look.zoom)zoomToBounds(x.b,.3,V.kind==='ST'?9:22);const row=$(`.lrow[data-id="${id}"]`);row?.scrollIntoView({block:'nearest'})}
+async function selectSeat(id,zoom=true){if(!V.recs.has(id))return;sel={k:'seat',id};selBy=selByNext;selByNext=null;S.tab='snap';drawSel();renderPanel();renderList();const x=V.byId.get(id);if(x?.b&&zoom&&S.look.zoom)zoomToBounds(x.b,.3,V.kind==='ST'?9:22);const row=$(`.lrow[data-id="${id}"]`);row?.scrollIntoView({block:'nearest'})}
 async function goState(code,seatId){if(V.kind==='IN'&&S.house==='AC'){const ids=[...V.byId.keys()].filter(i=>i.startsWith(code+'-')),b=boundsOf(ids);if(b)await zoomToBounds(b,.85,40,650)}
   S.house='AC';S.scope=code;sel=null;await openView(true);commit();if(seatId&&V.recs.has(seatId))setTimeout(()=>selectSeat(seatId),700)}
-async function goto(id){const m=/^([A-Z]{2})-(\d+)$/.exec(id);if(m){if(S.house==='AC'&&S.scope===m[1])return selectSeat(id);return goState(m[1],id)}if(id.startsWith('P-')){if(S.house!=='PC'){S.house='PC';await openView(true);commit()}selectSeat(id)}}
+async function goto(id){const m=/^([A-Z]{2})-(\d+)$/.exec(id);if(m){if(S.house==='AC'&&S.scope===m[1])return selectSeat(id);return goState(m[1],id)}if(id.startsWith('P-')){if(S.house!=='PC'||!V.recs.has(id)){S.house='PC';S.scope='IN';await openView(true);commit()}selectSeat(id)}}
 function setTool(t){tool=t;if(t==='focus'&&!S.focus.on){S.focus.on=true;recolor();commit()}renderBar();if(S.tab==='cust')renderPanel()}
 function applyPaint(id,el){if(tool==='erase'){delete S.paint[id]}else S.paint[id]=brush;const x=V.byId.get(id);if(x){x.fill=fillOf(x)||nofill();x.el.setAttribute('fill',x.fill)}}
 
@@ -794,8 +822,8 @@ new ResizeObserver(()=>{clearTimeout(ctx.rt);ctx.rt=setTimeout(()=>{if(V&&($('#m
 
 /* ================= events: chrome ================= */
 $('#house').addEventListener('click',async e=>{const b=e.target.closest('[data-h]');if(!b||b.dataset.h===S.house)return;S.house=b.dataset.h;sel=null;await openView(true);commit()});
-$('#years').addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(!b)return;V.year=+b.dataset.y;S.year[V.key]=V.year;recolor();renderAll();commit()});
-$('#mapbar').addEventListener('change',e=>{const t=e.target;if(t.id==='mode')S.mode=t.value;if(t.id==='labels')S.look.labels=t.value;if(t.id==='ovd')S.look.dist=t.checked;if(t.id==='ovp')S.look.pcb=t.checked;recolor();drawBorders();renderPanel();commit()});
+$('#years').addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(!b)return;selBy=null;V.year=+b.dataset.y;S.year[V.key]=V.year;recolor();renderAll();commit()});
+$('#mapbar').addEventListener('change',e=>{const t=e.target;if(t.id==='byel'){S.byel=t.checked;selBy=null;recolor();renderAll();commit();return}if(t.id==='mode')S.mode=t.value;if(t.id==='labels')S.look.labels=t.value;if(t.id==='ovd')S.look.dist=t.checked;if(t.id==='ovp')S.look.pcb=t.checked;recolor();drawBorders();renderPanel();commit()});
 $('#mapbar').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;S.level=b.dataset.l;sel=null;recolor();drawBorders();renderAll();commit()});
 $('#browse').addEventListener('click',e=>{const b=e.target.closest('.lrow');if(!b)return;$('#browse').classList.remove('open');if(b.dataset.st)goState(b.dataset.st);else selectSeat(b.dataset.id)});
 $('#browse').addEventListener('input',e=>{if(e.target.id==='lq'){listQ=e.target.value;const p=e.target.selectionStart;renderList();const n=$('#lq');n.focus();n.setSelectionRange(p,p)}if(e.target.id==='lsort'){listSort=e.target.value;renderList()}});
@@ -809,6 +837,7 @@ window.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.t
 /* panel events */
 const pb=$('#pbody');
 pb.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;
+  if(t.dataset.byel!=null){S.byel=t.checked;selBy=null;recolor();renderAll();commit();return}
   if(/^sw-[abs]$/.test(t.id)){if(t.id==='sw-a')SW.a=t.value;if(t.id==='sw-b')SW.b=t.value;if(t.id==='sw-s'){SW.s=+t.value;$('#sw-v').textContent=SW.s}$('#sw-out').innerHTML=swingResult();return}
   if(k==='_preset')return;if(k){set(k,t.type==='checkbox'?t.checked:t.type==='range'?+t.value:t.value);if(k.startsWith('look.sw')||k.startsWith('look')||k.startsWith('focus')||k.startsWith('heat'))recolor();return}
   if(t.dataset.pc){S.pc[t.dataset.pc]=t.value;recolor();return}
@@ -821,9 +850,12 @@ pb.addEventListener('change',e=>{const t=e.target,D=S.data[V.key];
   if(t.dataset.k==='_preset'){const v=t.value,tl=viewTally();if(v==='std')S.pc={};if(v==='punjab')S.pc={...PRESET.punjab};if(v==='cb'){S.pc={};tl.slice(0,8).forEach(([p],i)=>S.pc[p]=CB[i])}if(v==='pastel'){S.pc={};tl.forEach(([p])=>S.pc[p]=d3.interpolateRgb('#ffffff',PARTY[p]||AUTO[hash(p)%AUTO.length])(.55))}recolor()}
   if(D&&['d-key','d-st','d-val'].includes(t.id)){if(t.id==='d-key')D.key=+t.value;if(t.id==='d-st')D.stc=t.value===''?null:+t.value;if(t.id==='d-val')D.val=+t.value;matchData(D);recolor()}
   commit();if(t.dataset.k||t.dataset.pc||t.id.startsWith('d-')||t.id==='seat-col')renderPanel()});
-pb.addEventListener('click',e=>{const t=e.target.closest('[data-act],[data-look],[data-c],[data-clear],[data-sch],[data-schdel],[data-y],[data-id],[data-st],[data-go],[data-fixrow]');if(!t)return;const a=t.dataset.act;
-  if(t.dataset.y){V.year=+t.dataset.y;S.year[V.key]=V.year;recolor();renderAll();commit();return}
-  if(t.dataset.st)return goState(t.dataset.st);if(t.dataset.go)return goto(t.dataset.go);if(t.dataset.id)return selectSeat(t.dataset.id);
+pb.addEventListener('toggle',e=>{const d=e.target;if(d.dataset?.lazy==='seats'){seatTbl=d.open;const z=d.querySelector('.lz');if(d.open&&!z.firstChild)z.innerHTML=seatRows()}},true);
+pb.addEventListener('click',e=>{const t=e.target.closest('[data-act],[data-look],[data-c],[data-clear],[data-sch],[data-schdel],[data-y],[data-id],[data-st],[data-go],[data-fixrow],[data-by],[data-lst]');if(!t)return;const a=t.dataset.act;
+  if(t.dataset.lst)return goResults('PC',t.dataset.lst);
+  if(t.dataset.by!=null&&!t.dataset.id){selBy=+t.dataset.by;renderPanel();return}
+  if(t.dataset.y){selBy=t.dataset.hi!=null?+t.dataset.hi:null;V.year=+t.dataset.y;S.year[V.key]=V.year;recolor();renderAll();commit();return}
+  if(t.dataset.st)return goState(t.dataset.st);if(t.dataset.go)return goto(t.dataset.go);if(t.dataset.id){selByNext=t.dataset.by!=null?+t.dataset.by:null;return selectSeat(t.dataset.id)}
   if(t.dataset.look){S.mode=t.dataset.look;S.focus.on=false}
   else if(t.dataset.c){brush=t.dataset.c;renderBar();renderPanel();return}
   else if(t.dataset.clear){set(t.dataset.clear,'')}
@@ -861,11 +893,13 @@ qr.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
 document.addEventListener('click',e=>{if(!e.target.closest('.search'))qr.style.display='none'});
 const dlg=$('#dlg');
 $('#scopeBtn').onclick=()=>{dlg.innerHTML=`<h2>Where to?</h2><input type="text" id="sq" placeholder="Type a state" aria-label="Filter states"><div class="sgrid" id="sgrid"></div><div class="row" style="justify-content:flex-end"><button class="btn" data-close>Close</button></div>`;
-  const draw=q=>{$('#sgrid').innerHTML=[{code:'IN',name:'All India',seats:d3.sum(IDX.states,s=>s.seats),latest:'every assembly seat',tally:viewTallyIN()},...IDX.states].filter(s=>!q||norm(s.name).includes(norm(q))).map((s,i)=>{const tot=d3.sum(s.tally,d=>d[1]);return`<button data-st="${s.code}" style="--i:${i}"><b>${esc(s.name)}</b><span>${nf(s.seats)} seats · ${s.latest}</span><div class="mini">${s.tally.slice(0,6).map(([p,n])=>`<i style="width:${100*n/tot}%;background:${pcol(p)}"></i>`).join('')}</div></button>`}).join('')};
+  const pc=S.house==='PC'&&LSD,lsT=name=>{const t=new Map();Object.values(LSD.pcs).forEach(p=>{if(name&&p.st!==name)return;const e=p.h.find(h=>!h.b);if(e)t.set(e.w[1],(t.get(e.w[1])||0)+1)});return[...t].sort((a,b)=>b[1]-a[1])};
+  const list=pc?[{code:'IN',name:'All India',seats:543,latest:'every Lok Sabha seat',tally:lsT(null)},...areas().map(a=>({code:a.code,name:a.name,seats:PCN[a.code]||0,latest:'Lok Sabha '+LSD.years[0],tally:lsT(a.name)})).filter(a=>a.tally.length)]:[{code:'IN',name:'All India',seats:d3.sum(IDX.states,s=>s.seats),latest:'every assembly seat',tally:viewTallyIN()},...IDX.states];
+  const draw=q=>{$('#sgrid').innerHTML=list.filter(s=>!q||norm(s.name).includes(norm(q))).map((s,i)=>{const tot=d3.sum(s.tally,d=>d[1]);return`<button data-st="${s.code}" style="--i:${i}"><b>${esc(s.name)}</b><span>${nf(s.seats)} seats · ${s.latest}</span><div class="mini">${s.tally.slice(0,6).map(([p,n])=>`<i style="width:${100*n/tot}%;background:${pcol(p)}"></i>`).join('')}</div></button>`}).join('')};
   draw('');dlg.showModal();$('#sq').addEventListener('input',e=>draw(e.target.value))};
 const viewTallyIN=()=>{const t=new Map();IDX.states.forEach(s=>s.tally.forEach(([p,n])=>t.set(p,(t.get(p)||0)+n)));return[...t].sort((a,b)=>b[1]-a[1])};
 dlg.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.close!=null)dlg.close();
-  if(b.dataset.st){dlg.close();if(b.dataset.st==='IN'){S.house='AC';S.scope='IN';sel=null;await openView(true);commit()}else goState(b.dataset.st)}
+  if(b.dataset.st){dlg.close();if(S.house==='PC')return goResults('PC',b.dataset.st);if(b.dataset.st==='IN'){S.house='AC';S.scope='IN';sel=null;await openView(true);commit()}else goState(b.dataset.st)}
   if(b.dataset.imp!=null){const d=parseTable($('#imp-text').value);if(ingest(d))dlg.close()}
   if(b.dataset.ex)doExport(b.dataset.ex)});
 
@@ -905,7 +939,7 @@ async function save(filename,data){if(dl){try{await dl.save({filename,data});toa
 const baseName=()=>(S.text.title||`${V.name}-${V.kind==='PC'?'lok-sabha':'assembly'}${V.year?'-'+V.year:''}`).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50);
 function exportSVG(){const w=ctx.w,h=ctx.h,bg=sheet(),ink=lum(bg)<.4?'#e6eff4':'#0b1c2b',mut=lum(bg)<.4?'#8da2b1':'#566878',L=legendModel(),ff='Helvetica Neue,Helvetica,Arial,sans-serif';
   const c=svgEl.cloneNode(true);c.querySelectorAll('.ui,.sheetbg').forEach(n=>n.remove());c.querySelectorAll('[class]').forEach(n=>n.removeAttribute('class'));c.querySelectorAll('[style]').forEach(n=>n.removeAttribute('style'));c.querySelectorAll('[data-id],[data-lid]').forEach(n=>{n.removeAttribute('data-id');n.removeAttribute('data-lid')});c.querySelectorAll('text').forEach(n=>n.setAttribute('font-family',ff));
-  const title=S.text.title||`${V.name}: ${V.kind==='PC'?'Lok Sabha':V.kind==='IN'?'latest assembly results':'assembly election'}${V.year?' '+V.year:''}`,sub=S.text.sub||L.title,src=S.text.src||'Results: ECI, TCPD Lok Dhaba, Janadesh. Boundaries: DataMeet. Made with Mapwright.';
+  const title=S.text.title||`${V.name}: ${V.kind==='PC'?'Lok Sabha':V.kind==='IN'?'latest assembly results':'assembly election'}${V.year?' '+V.year:''}`,sub=S.text.sub||L.title,src=S.text.src||'Results: ECI, TCPD Lok Dhaba. Boundaries: DataMeet. Made with Mapwright.';
   const items=[...L.items,...L.painted],top=sub?66:46;let lx=16,ly=0,leg='';const lw=w-32;
   items.forEach(o=>{const t=o.l+(o.n!=null?' '+o.n:''),tw=t.length*6.4+26;if(lx+tw>lw+16&&lx>16){lx=16;ly+=20}leg+=`<rect x="${lx}" y="${ly}" width="12" height="12" rx="2" fill="${o.c}"/><text x="${lx+17}" y="${ly+10.5}" font-size="12" fill="${ink}">${esc(t)}</text>`;lx+=tw});
   if(L.ramp){const cw=Math.min(54,lw/L.ramp.cols.length);leg+=L.ramp.cols.map((cc,i)=>`<rect x="${16+i*cw}" y="${ly}" width="${cw-1}" height="10" fill="${cc}"/>`).join('')+L.ramp.labels.map((v,i)=>`<text x="${16+i*cw}" y="${ly+23}" font-size="10.5" fill="${mut}" text-anchor="${i?i===L.ramp.labels.length-1?'end':'middle':'start'}">${L.ramp.pct?(+v).toFixed(0)+'%':nf(v)}</text>`).join('');ly+=14}
@@ -927,7 +961,7 @@ $('#exportBtn').onclick=()=>{if(S.app==='maker'){S.mk.step=4;mkSide();return}dlg
   <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-close>Close</button></div>`;dlg.showModal()};
 
 /* ================= blank maps: the map maker ================= */
-let M=null,mkT=d3.zoomIdentity,mkUn=[],mkQ='',mkAQ='',mkPrev=new Map(),mkTimer=0,mkTool='select',mkBrush='#ef4444',mkDrag=null,mkPainting=false,mkLast=null,mkJust=false,mkSel=new Set(),mkFilter='all',mkLQ='',mkRule={k:'all',p:'',n:10},mkFY=null,mkFill=null,mkLastI=null,mkCalc={op:'sub',a:0,b:0};
+let M=null,mkT=d3.zoomIdentity,mkUn=[],mkQ='',mkAQ='',mkPrev=new Map(),mkTimer=0,mkTool='select',mkBrush='#ef4444',mkDrag=null,mkPainting=false,mkLast=null,mkJust=false,mkSel=new Set(),mkFilter='all',mkLQ='',mkRule={k:'all',p:'',n:10},mkFY=null,mkFill=null,mkLastI=null,mkCalc={op:'sub',a:0,b:0},mkMulti=false;
 const mkSec=new Set(['colour','labels','imp']);
 const mctx=document.createElement('canvas').getContext('2d'),MFF='Helvetica Neue,Helvetica,Arial,sans-serif',uid=()=>Math.random().toString(36).slice(2,8);
 const mmeasure=(t,size,weight=400)=>{mctx.font=`${weight} ${size}px ${MFF}`;return mctx.measureText(String(t??'')).width};
@@ -936,35 +970,50 @@ const UTS=[['AN','Andaman & Nicobar Islands'],['CH','Chandigarh'],['DN','Dadra &
 const PCN={AP:25,AR:2,AS:14,BR:40,CG:11,DL:7,GA:2,GJ:26,HR:10,HP:4,JK:6,JH:14,KA:28,KL:20,MP:29,MH:48,MN:2,ML:2,MZ:1,NL:1,OD:21,PY:1,PB:13,RJ:25,SK:1,TN:39,TS:17,TR:2,UP:80,UK:5,WB:42,AN:1,CH:1,DN:1,DD:1,LD:1};
 const HOUSES=[['AC','Assembly seats','One shape for every MLA seat','M4 6h10v8H4z M16 6h8v8h-8z M26 6h9v8h-9z M37 6h7v8h-7z M4 16h7v10H4z M13 16h10v10H13z M25 16h8v10h-8z M35 16h9v10h-9z'],['PC','Lok Sabha seats','One shape for every MP seat','M4 6h18v9H4z M24 6h20v9H24z M4 17h14v9H4z M20 17h24v9H20z'],['DT','Districts','One shape per district of a state','M4 6h14v20H4z M20 6h24v9H20z M20 17h11v9H20z M33 17h11v9H33z'],['ST','States and UTs','All of India, one shape each','M8 5l12-1 9 5 11-2 4 9-7 6 2 6-12 1-8-5-9 3-5-8 5-6z']];
 const areas=()=>[...IDX.states.map(s=>({code:s.code,name:s.name,seats:s.seats,ac:true})),...UTS.map(([code,name])=>({code,name,ac:false}))].sort((a,b)=>d3.ascending(a.name,b.name));
-const areaOK=(h,c)=>h==='ST'?c==='IN':h==='PC'?true:h==='DT'?c!=='IN'&&IDX.states.some(s=>s.code===c):c==='IN'||IDX.states.some(s=>s.code===c);
+const areaOK1=(h,c)=>h==='ST'?c==='IN':h==='PC'?(c==='IN'||[...IDX.states,...UTS.map(u=>({code:u[0]}))].some(s=>s.code===c)):h==='DT'?c!=='IN'&&IDX.states.some(s=>s.code===c):c==='IN'||IDX.states.some(s=>s.code===c);
+const areaOK=(h,c)=>{const p=String(c).split('+');return p.length>1?h!=='ST'&&p.every(x=>x!=='IN'&&areaOK1(h,x)):areaOK1(h,c)};
+const mkNat=()=>M.kind==='IN'||!!M.multi||(M.kind==='PC'&&M.code==='IN');
+// several state files drawn as one: decode each file's arcs to plain coordinates and renumber them, so one mesh covers the lot
+function joinTopo(parts){const arcs=[],geoms=[];parts.forEach(({topo,obj})=>{const off=arcs.length,tr=topo.transform;
+    topo.arcs.forEach(a=>{if(!tr)return arcs.push(a);let x=0,y=0;arcs.push(a.map(p=>{x+=p[0];y+=p[1];return[x*tr.scale[0]+tr.translate[0],y*tr.scale[1]+tr.translate[1]]}))});
+    const sh=i=>i<0?~(~i+off):i+off,walk=a=>a.map(v=>Array.isArray(v)?walk(v):sh(v));obj.geometries.forEach(g=>geoms.push({...g,arcs:g.arcs?walk(g.arcs):g.arcs}))});
+  const obj={type:'GeometryCollection',geometries:geoms};return{topo:{type:'Topology',arcs,objects:{all:obj}},obj}}
 const mkKey=()=>S.mk.house+':'+S.mk.scope,mset=()=>{const D=S.mk.sets[mkKey()]??={cols:['Value'],vals:{},show:0};D.paint??={};D.pnames??={};D.lab??={};D.custom??={};D.pick??={};D.hi??={};D.hide??={};D.spot??={};D.ann??=[];return D};
 const MKT=()=>{const st=S.mk.style,t=st.theme==='dark'?{bg:'#0f1a24',fg:'#e8eff4',mut:'#93a6b4',land:'#22323f',line:'#0f1a24',hat:'#30475a'}:{bg:'#ffffff',fg:'#14212a',mut:'#5b6b77',land:'#e3e8eb',line:'#ffffff',hat:'#c8d2d8'};if(st.bgc){t.bg=st.bgc;t.line=st.bgc;const dk=lum(st.bgc)<.45;t.fg=dk?'#e8eff4':'#14212a';t.mut=dk?'#a9b9c5':'#5b6b77'}return t};
 const mkFitW=()=>clamp(Math.floor(($('#mkcanvas').clientWidth-54)/10)*10,340,1000);
 const mkE=(s,y)=>s.h?(s.h.find(h=>!h.b&&(y?h.y===y:true))||null):s.e||null,mkPrevE=(s,y)=>{if(!s.h)return null;const e=mkE(s,y);return e?s.h.find(h=>!h.b&&h.y<e.y)||null:null};
-const mkParties=()=>{const st=M.kind==='ST'||M.kind==='DIST'?IDX.states.find(s=>s.code===M.code):null;return(st?st.tally:viewTallyIN()).slice(0,8)};
+const mkParties=()=>{const sts=M.kind==='ST'||M.kind==='DIST'?IDX.states.filter(s=>M.codes.includes(s.code)):[];if(!sts.length)return viewTallyIN().slice(0,8);const t=new Map();sts.forEach(s=>s.tally.forEach(([p,n])=>t.set(p,(t.get(p)||0)+n)));return[...t].sort((a,b)=>b[1]-a[1]).slice(0,8)};
 const mkBusy=on=>$('#mkbusy').classList.toggle('on',!!on);
 const mkHas=(D,id)=>{const v=D.vals[id]?.[D.show];return(v!=null&&v!=='')||!!D.paint?.[id]};
 const unit=()=>({DIST:'district',STATES:'state'}[M.kind]||'seat'),Unit=()=>unit()[0].toUpperCase()+unit().slice(1);
 function mfmt(v){const st=S.mk.style,n=num(v);if(!isFinite(n))return String(v??'');const d=st.dec==='auto'?(Number.isInteger(n)?0:Math.abs(n)>=100?1:2):+st.dec;return st.pre+new Intl.NumberFormat('en-IN',{maximumFractionDigits:d,minimumFractionDigits:st.dec==='auto'?0:d}).format(n)+st.suf}
 
 async function mkOpen(intro=true){const mk=S.mk;mkBusy(true);if(innerWidth<820&&mk.style.width>innerWidth-40)mk.style.width=clamp(Math.round((innerWidth-40)/10)*10,320,380);
-  if(!areaOK(mk.house,mk.scope))mk.scope=mk.house==='ST'?'IN':mk.house==='DT'?(S.scope!=='IN'?S.scope:'PB'):'IN';
+  if(!areaOK(mk.house,mk.scope)){const k=mk.house==='ST'?[]:mk.scope.split('+').filter(c=>c!=='IN'&&areaOK1(mk.house,c));mk.scope=k.length?k.join('+'):mk.house==='ST'?'IN':mk.house==='DT'?(S.scope!=='IN'&&areaOK1('DT',S.scope)?S.scope:'PB'):'IN'}
+  const codes=mk.scope.split('+'),multi=codes.length>1,prevKey=M?.key;if(multi)mkMulti=true;else if(mk.scope==='IN'||mk.house==='ST')mkMulti=false;let carried=0;
   if(M&&M.key!==mkKey()&&S.mk.sets[M.key])S.mk.sets[M.key].text={...S.mk.text};const swap=!M||M.key!==mkKey();
   try{let topo,obj,name,kind,groups=null;const seats=new Map(),units=[];let gidOf;
     const merged=gs=>fixGeom({type:'Feature',properties:{},geometry:topojson.merge(topo,gs)});
     if(mk.house==='PC'||mk.house==='ST'){GEO.PC??=await J('geo/pc.json');LSD??=await J('res/LS.json');Object.assign(FULL,LSD.full);topo=GEO.PC;obj=topo.objects[Object.keys(topo.objects)[0]];const fs=feats(topo,obj),gs=obj.geometries;gidOf=g=>'P-'+g.properties.pc_id;
       if(mk.house==='ST'){kind='STATES';name='India';const by=d3.group(gs,g=>LSD.pcs[g.properties.pc_id]?.st||g.properties.st_name);[...by].sort((a,b)=>d3.ascending(a[0],b[0])).forEach(([st,arr],i)=>{const id='S-'+norm(st);seats.set(id,{id,no:i+1,name:st,st:'India',n:arr.length});units.push({id,f:merged(arr),g:arr})})}
-      else{kind='PC';const stn=mk.scope==='IN'?null:areas().find(a=>a.code===mk.scope)?.name;name=stn||'India';
-        fs.forEach((f,i)=>{const p=LSD.pcs[f.properties.pc_id];if(stn&&(!p||p.st!==stn))return;const id=p?'P-'+f.properties.pc_id:null;if(p)seats.set(id,{id,no:p.no,name:p.n,st:p.st,grp:p.st,type:p.t,h:p.h});units.push({id,f,g:[gs[i]]})});if(!stn)groups=s=>s.st}}
+      else{kind='PC';const stn=mk.scope==='IN'?null:new Set(codes.map(c=>areas().find(a=>a.code===c)?.name));name=stn?[...stn].join(' + '):'India';
+        fs.forEach((f,i)=>{const p=LSD.pcs[f.properties.pc_id];if(stn&&(!p||!stn.has(p.st)))return;const id=p?'P-'+f.properties.pc_id:null;if(p)seats.set(id,{id,no:p.no,name:p.n,st:p.st,grp:p.st,type:p.t,h:p.h});units.push({id,f,g:[gs[i]]})});if(!stn||multi)groups=s=>s.st}}
     else if(mk.scope==='IN'){GEO.IN??=await J('geo/india-ac.json');topo=GEO.IN;obj=topo.objects[Object.keys(topo.objects)[0]];kind='IN';name='India';const by=Object.fromEntries(IDX.states.map(s=>[s.code,s])),gs=obj.geometries;gidOf=g=>`${g.properties.st}-${g.properties.no}`;
       feats(topo,obj).forEach((f,i)=>{const p=f.properties,s=by[p.st],w=s&&p.no?s.w[p.no]:null,id=w?`${p.st}-${p.no}`:null;if(id)seats.set(id,{id,no:p.no,name:w[2],st:s.name,code:p.st,e:{w:['',w[0]],mp:w[1]}});units.push({id,f,g:[gs[i]]})});groups=s=>s.st}
-    else{const c=mk.scope;[GEO[c],RES[c]]=await Promise.all([GEO[c]||J(`geo/st/${c}.json`),RES[c]||J(`res/${c}.json`)]);topo=GEO[c];obj=topo.objects[Object.keys(topo.objects)[0]];const R=RES[c],gs=obj.geometries,fs=feats(topo,obj),has=g=>g.properties.no&&R.acs[g.properties.no];name=R.name;gidOf=g=>`${c}-${g.properties.no}`;
-      if(mk.house==='DT'){kind='DIST';const by=d3.group(gs.filter(has),g=>R.acs[g.properties.no].d||'Unknown');[...by].sort((a,b)=>d3.ascending(a[0],b[0])).forEach(([d,arr],i)=>{const id=`D-${c}-${norm(d)}`;seats.set(id,{id,no:i+1,name:d,st:R.name,n:arr.length});units.push({id,f:merged(arr),g:arr})});fs.forEach((f,i)=>{if(!has(gs[i]))units.push({id:null,f,g:[gs[i]]})})}
-      else{kind='ST';Object.entries(R.acs).forEach(([no,a])=>seats.set(`${c}-${no}`,{id:`${c}-${no}`,no:+no,name:a.n||('Seat '+no),st:R.name,code:c,dist:a.d||'',pc:a.pc||'',type:a.t||'GEN',reg:a.r||'',h:a.h}));fs.forEach((f,i)=>{const id=has(gs[i])?`${c}-${gs[i].properties.no}`:null;units.push({id,f,g:[gs[i]]})});groups=s=>s.dist}}
+    else{const cs=codes;await Promise.all(cs.map(async c=>{[GEO[c],RES[c]]=await Promise.all([GEO[c]||J(`geo/st/${c}.json`),RES[c]||J(`res/${c}.json`)])}));
+      const parts=cs.map(c=>({topo:GEO[c],obj:GEO[c].objects[Object.keys(GEO[c].objects)[0]]}));if(multi){const j=joinTopo(parts);topo=j.topo;obj=j.obj}else{topo=parts[0].topo;obj=parts[0].obj}
+      const gs=obj.geometries,fs=feats(topo,obj),cof=g=>cs.includes(g.properties.st)?g.properties.st:cs[0],has=g=>g.properties.no&&RES[cof(g)].acs[g.properties.no];name=cs.map(c=>RES[c].name).join(' + ');gidOf=g=>`${cof(g)}-${g.properties.no}`;
+      if(mk.house==='DT'){kind='DIST';let n=0;cs.forEach(c=>{const R=RES[c],by=d3.group(gs.filter(g=>cof(g)===c&&has(g)),g=>R.acs[g.properties.no].d||'Unknown');[...by].sort((a,b)=>d3.ascending(a[0],b[0])).forEach(([d,arr])=>{const id=`D-${c}-${norm(d)}`;seats.set(id,{id,no:++n,name:d,st:R.name,code:c,n:arr.length});units.push({id,f:merged(arr),g:arr})})});fs.forEach((f,i)=>{if(!has(gs[i]))units.push({id:null,f,g:[gs[i]]})});if(multi)groups=s=>s.st}
+      else{kind='ST';cs.forEach(c=>{const R=RES[c];Object.entries(R.acs).forEach(([no,a])=>seats.set(`${c}-${no}`,{id:`${c}-${no}`,no:+no,name:a.n||('Seat '+no),st:R.name,code:c,dist:a.d||'',pc:a.pc||'',type:a.t||'GEN',reg:a.r||'',h:a.h}))});fs.forEach((f,i)=>{const g=gs[i],id=has(g)?`${cof(g)}-${g.properties.no}`:null;units.push({id,f,g:[g]})});groups=multi?(s=>s.st):(s=>s.dist)}}
     if(!units.length)throw new Error('There is no map for that choice. Pick another area.');
-    M={key:mkKey(),kind,topo,obj,name,code:mk.scope,seats,gidOf,groupOf:groups,feats:units.map(u=>({id:u.id,f:u.f,g:u.g,void:!u.id}))};M.byId=new Map(M.feats.filter(x=>x.id).map(x=>[x.id,x]));M.sub={type:'GeometryCollection',geometries:units.flatMap(u=>u.g)};M.years=kind==='ST'?RES[mk.scope].years:kind==='PC'?LSD.years:[];if(swap){mkSel=new Set();mkFilter='all';mkLQ='';mkFY=null;mkCalc={op:'sub',a:0,b:0}}
+    M={key:mkKey(),kind,topo,obj,name,code:mk.scope,codes,multi,seats,gidOf,groupOf:groups,feats:units.map(u=>({id:u.id,f:u.f,g:u.g,void:!u.id}))};M.byId=new Map(M.feats.filter(x=>x.id).map(x=>[x.id,x]));M.sub={type:'GeometryCollection',geometries:units.flatMap(u=>u.g)};M.years=kind==='ST'?codes.map(c=>RES[c].years).reduce((a,b)=>a.filter(y=>b.includes(y))):kind==='PC'?LSD.years:[];
+    // adding or removing a state: carry over what was already typed or painted for the seats that are still on the sheet
+    const P=prevKey&&prevKey!==M.key?S.mk.sets[prevKey]:null;if(swap&&P&&!S.mk.sets[M.key]&&prevKey.split(':')[0]===mk.house&&(multi||prevKey.includes('+'))){const keep=o=>Object.fromEntries(Object.entries(o||{}).filter(([id])=>seats.has(id))),v=keep(P.vals),pa=keep(P.paint);
+      carried=Object.keys(v).length+Object.keys(pa).length;if(carried)S.mk.sets[M.key]=JSON.parse(JSON.stringify({cols:P.cols,show:P.show,vals:v,paint:pa,pnames:P.pnames||{},custom:keep(P.custom),pick:keep(P.pick),hi:keep(P.hi),hide:keep(P.hide),spot:keep(P.spot)}))}
+    if(swap&&multi&&!(prevKey||'').includes('+'))S.mk.style.stl=true;
+    if(swap){mkSel=new Set();mkFilter='all';mkLQ='';mkFY=null;mkCalc={op:'sub',a:0,b:0}}
     if(swap&&S.mk.sets[mkKey()]?.text){S.mk.text={...MKDEF().text,...S.mk.sets[mkKey()].text};S.mk.style.legend=''}else if(swap&&Object.keys(S.mk.sets).length&&!S.mk.sets[mkKey()]){S.mk.text=MKDEF().text;S.mk.style.legend=''}
-    mkT=d3.zoomIdentity;mkUn=[];mkQ='';mkPrev=new Map();mkRender(intro);setHash()
+    mkT=d3.zoomIdentity;mkUn=[];mkQ='';mkPrev=new Map();mkRender(intro);setHash();if(carried)toast('The values and colours you had already entered came along.');else if(swap&&multi&&seats.size>150&&S.mk.style.lwhich==='all'&&S.mk.style.labels!=='none')toast('Many seats on one sheet. If names overlap, choose “Where it fits” in Basics.')
   }catch(err){toast(err.message||'Could not load that map.')}
   mkBusy(false)}
 
@@ -1019,7 +1068,7 @@ function mkDraw(intro){if(!M)return;const st=S.mk.style,tx=S.mk.text,th=MKT(),W=
   const sk=(g,f)=>{const s=M.seats.get(M.gidOf(g));return s?f(s):'~'+M.gidOf(g)},lc=st.linec||th.fg;
   if(M.kind==='ST'&&st.dist)mesh((a,b)=>a!==b&&sk(a,s=>s.dist)!==sk(b,s=>s.dist),st.linew,lc);
   if(M.kind==='ST'&&st.pcl)mesh((a,b)=>a!==b&&sk(a,s=>s.pc)!==sk(b,s=>s.pc),st.linew+.3,'#d6336c','5 3');
-  if((M.kind==='IN'||(M.kind==='PC'&&M.code==='IN'))&&st.stl)mesh((a,b)=>a!==b&&sk(a,s=>s.st)!==sk(b,s=>s.st),st.linew,lc);
+  if(mkNat()&&st.stl)mesh(M.multi&&M.kind!=='PC'?((a,b)=>a===b):((a,b)=>a!==b&&sk(a,s=>s.st)!==sk(b,s=>s.st)),st.linew,lc);
   if(st.outline)mesh((a,b)=>a===b,st.linew+.8,lc);
   Object.keys(D.hi).forEach(id=>{const x=M.byId.get(id);if(x?.el)gz.append('path').attr('d',x.el.getAttribute('d')).attr('fill','none').attr('stroke',st.hic).attr('stroke-width',st.hiw).attr('stroke-linejoin','round').attr('vector-effect','non-scaling-stroke').attr('pointer-events','none')});
   M.gl=null;if(M.groupOf){const by=d3.group(M.feats.filter(x=>x.id),x=>M.groupOf(M.seats.get(x.id))||'');M.gl=[...by].filter(d=>d[0]).map(([nm,xs])=>({nm,c:path.centroid({type:'FeatureCollection',features:xs.map(x=>x.f)}),w:d3.max(xs,x=>path.bounds(x.f)[1][0])-d3.min(xs,x=>path.bounds(x.f)[0][0])}))}
@@ -1061,17 +1110,17 @@ function mkGrid(){const D=mset(),q=norm(mkQ);let rows=[...M.seats.values()].filt
   return`<div class="tw mkgrid"><table class="t"><thead><tr><th class="n">No</th><th>${Unit()}</th><th>${M.kind==='ST'?'District':M.kind==='DIST'||M.kind==='STATES'?'Size':'State'}</th>${D.cols.map((c,i)=>`<th class="uc ${D.show===i?'on':''}"><span contenteditable="true" spellcheck="false" data-col="${i}" title="Click to rename">${esc(c)}</span><button data-show="${i}" aria-pressed="${D.show===i}" title="Show this column on the map" aria-label="Show ${esc(c)} on the map">◉</button><button data-delcol="${i}" title="Remove this column" aria-label="Remove ${esc(c)}">×</button></th>`).join('')}<th><button class="btn sm" data-act="addcol">+ column</button></th></tr></thead><tbody>${rows.map(r=>`<tr><td class="n">${r.no}</td><td>${esc(r.name)}${M.byId.has(r.id)?'':' <span class="tag">not on map</span>'}</td><td>${esc(third(r))}</td>${D.cols.map((c,i)=>`<td class="ed ${D.show===i?'on':''}" contenteditable="true" spellcheck="false" data-id="${r.id}" data-c="${i}">${esc(D.vals[r.id]?.[i]??'')}</td>`).join('')}<td></td></tr>`).join('')}</tbody></table></div>${total>400?`<p>Showing 400 of ${nf(total)} ${unit()}s. Type in the box above to find the rest.</p>`:''}`}
 function mkAreas(){const h=S.mk.house,q=norm(mkAQ),sub=a=>h==='PC'?(PCN[a.code]||'')+' seats':h==='DT'?'districts':a.seats+' seats';
   const all=[{code:'IN',name:'All India',ac:true,india:true},...areas()].filter(a=>!q||norm(a.name).includes(q));
-  return all.map((a,i)=>{const ok=areaOK(h,a.code);return`<button data-area="${a.code}" aria-pressed="${S.mk.scope===a.code}" ${ok?'':'disabled'} style="--i:${i}"><b>${esc(a.name)}</b><span>${ok?(a.india?(h==='PC'?'543 seats':nf(d3.sum(IDX.states,s=>s.seats))+' seats'):sub(a)):h==='DT'&&a.india?'pick one state':'no assembly'}</span></button>`}).join('')||'<p>No state by that name.</p>'}
+  return all.map((a,i)=>{const ok=areaOK(h,a.code);return`<button data-area="${a.code}" aria-pressed="${S.mk.scope.split('+').includes(a.code)}" ${ok?'':'disabled'} style="--i:${i}"><b>${esc(a.name)}</b><span>${ok?(a.india?(h==='PC'?'543 seats':nf(d3.sum(IDX.states,s=>s.seats))+' seats'):sub(a)):h==='DT'&&a.india?'pick one state':'no assembly'}</span></button>`}).join('')||'<p>No state by that name.</p>'}
 const mk1=()=>{const noGeo=[...M.seats.keys()].filter(id=>!M.byId.has(id)).length,h=S.mk.house;return`<h2>Which map do you want to fill?</h2>
   <div class="choice">${HOUSES.map(([k,a,b,d])=>`<button data-house="${k}" aria-pressed="${h===k}"><svg viewBox="0 0 48 32"><path d="${d}"/></svg><b>${a}</b><span>${b}</span></button>`).join('')}</div>
-  ${h==='ST'?'<div class="note">This map always covers the whole country: 36 states and union territories as they stood for the 2019 general election, so Ladakh is drawn inside Jammu &amp; Kashmir.</div>':`<h3>Area: every state and union territory</h3><input type="search" id="mk-aq" placeholder="Type to find a state" value="${esc(mkAQ)}" aria-label="Find a state" style="background:var(--raise);border:1px solid var(--line);border-radius:8px;padding:7px 10px"><div class="agrid" id="mkareas">${mkAreas()}</div>`}
+  ${h==='ST'?'<div class="note">This map always covers the whole country: 36 states and union territories as they stood for the 2019 general election, so Ladakh is drawn inside Jammu &amp; Kashmir.</div>':`<h3>Area: every state and union territory</h3><div class="seg" role="group" aria-label="How many states on the map" style="margin:0 0 8px"><button data-many="0" aria-pressed="${!mkMulti}">One state</button><button data-many="1" aria-pressed="${mkMulti}">Several states together</button></div>${mkMulti?`<p style="margin:0 0 8px">Click each state you want on the same map, and click it again to take it off. <b style="color:var(--ink)">${S.mk.scope.split('+').length} chosen.</b> States keep their true positions, so the space between states that do not touch stays empty.</p>`:''}<input type="search" id="mk-aq" placeholder="Type to find a state" value="${esc(mkAQ)}" aria-label="Find a state" style="background:var(--raise);border:1px solid var(--line);border-radius:8px;padding:7px 10px"><div class="agrid" id="mkareas">${mkAreas()}</div>`}
   <div class="note"><b style="color:var(--ink)">${nf(M.seats.size)}</b> ${M.kind==='DIST'?'districts':M.kind==='STATES'?'states and territories':h==='AC'?'assembly seats':'Lok Sabha seats'} in ${esc(M.name)}. The map starts blank, and each ${unit()} stays empty until you give it a value or paint it. Every ${unit()} is listed on the right, ready for you to type into.${noGeo?` ${noGeo} seats have no outline in the open boundary file, so they are in the table but not drawn.`:''}${M.kind==='DIST'?' District shapes are built by joining assembly seats, so they follow seat boundaries.':''}</div>`};
 const acc=(k,title,hint,body)=>`<details class="acc" data-sec="${k}" ${mkSec.has(k)?'open':''}><summary><b>${title}</b><small>${hint}</small></summary><div class="group">${body}</div></details>`;
 function mkStats(D){const sc=M.sc;if(!sc)return'<p>Nothing to summarise yet. Type some values into the list on the right, or bring in a file.</p>';
   const pts=[...M.seats.values()].map(r=>({r,raw:D.vals[r.id]?.[D.show]})).filter(o=>o.raw!=null&&o.raw!=='');
   if(!sc.isNum){const c=d3.rollups(pts,v=>v.length,o=>String(o.raw)).sort((a,b)=>b[1]-a[1]);return`<p>${c.length} different values across ${pts.length} ${unit()}s. Click one to select all of them.</p><div class="bars">${c.slice(0,14).map(([k,n],i)=>`<button class="bar statrow" data-selcat="${esc(k)}" style="--c:${sc.color(k)||'#8b95a1'};--i:${i}"><span class="nm"><b>${esc(k)}</b></span><span class="v">${n}</span><span class="track"><i style="width:${100*n/c[0][1]}%"></i></span></button>`).join('')}</div>`}
   const ns=pts.map(o=>({...o,v:num(o.raw)})).filter(o=>isFinite(o.v)).sort((a,b)=>b.v-a.v),s=ns.map(o=>o.v),f=v=>nf(+(+v).toFixed(2));
-  const grp=M.kind==='ST'?(r=>r.dist):(M.kind==='IN'||(M.kind==='PC'&&M.code==='IN'))?(r=>r.st):null,gname=M.kind==='ST'?'District':'State';
+  const grp=mkNat()?(r=>r.st):M.kind==='ST'?(r=>r.dist):null,gname=mkNat()?'State':'District';
   const row=o=>`<tr class="cl" data-selid="${o.r.id}"><td>${esc(o.r.name)}</td><td class="n">${f(o.v)}</td></tr>`;
   const groups=grp?d3.rollups(ns,v=>({n:v.length,m:d3.mean(v,o=>o.v),t:d3.sum(v,o=>o.v)}),o=>grp(o.r)||'Unknown').sort((a,b)=>b[1].m-a[1].m):[];
   return`<div class="tiles"><div class="tile"><b>${f(d3.sum(s))}</b><span>total of ${s.length} ${unit()}s</span></div><div class="tile"><b>${f(d3.mean(s))}</b><span>average</span></div><div class="tile"><b>${f(d3.median(s))}</b><span>middle value</span></div><div class="tile"><b>${f(s.at(-1))} to ${f(s[0])}</b><span>lowest to highest</span></div></div>
@@ -1079,10 +1128,10 @@ function mkStats(D){const sc=M.sc;if(!sc)return'<p>Nothing to summarise yet. Typ
    ${groups.length>1?`<div class="tw"><table class="t"><tr><th>${gname}</th><th class="n">${Unit()}s</th><th class="n">Average</th><th class="n">Total</th></tr>${groups.map(([k,d])=>`<tr class="cl" data-selgrp="${esc(k)}"><td>${esc(k)}</td><td class="n">${d.n}</td><td class="n">${f(d.m)}</td><td class="n">${f(d.t)}</td></tr>`).join('')}</table></div><p>Click any row to select those ${unit()}s on the map.</p>`:''}`}
 function mkFactList(){const k=M.kind;if(!['ST','PC','IN'].includes(k))return[];const full=k!=='IN';
   return[['Winner party',e=>e?.w[1]],full&&['Winner name',e=>e?.w[0]],full&&['Runner-up party',e=>e?.r?.[1]],['Margin %',e=>e?.mp],full&&['Margin in votes',e=>e?.m],full&&['Winner vote share %',e=>e?.w[3]],full&&['Turnout %',e=>e?.to],full&&['Electors',e=>e?.el],
-   ['Seat safety',e=>e?.mp==null?null:e.mp<5?'Marginal (under 5%)':e.mp<15?'Lean (5 to 15%)':'Safe (over 15%)'],full&&['Held or gained',(e,s,p)=>e&&p?(p.w[1]===e.w[1]?'Held':'Gained'):null],full&&['Previous winner',(e,s,p)=>p?.w[1]],
+   ['Seat safety',e=>e?.mp==null?null:e.mp<5?'Marginal (under 5%)':e.mp<15?'Lean (5 to 15%)':'Safe (over 15%)'],full&&['Held or gained',(e,s,p)=>e&&p?(p.w[1]===e.w[1]?'Held':'Gained'):null],full&&['Previous winner',(e,s,p)=>p?.w[1]],full&&['Holder now, by-elections counted',(e,s)=>s.h?.[0]?.w[1]],
    full&&['Wins in a row',(e,s)=>{if(!e)return null;const g=s.h.filter(h=>!h.b&&h.y<=e.y);let i=0;while(i<g.length&&g[i].w[1]===e.w[1])i++;return i}],full&&['Reserved category',(e,s)=>s.type],k==='ST'&&['District',(e,s)=>s.dist],k==='ST'&&['Lok Sabha seat',(e,s)=>s.pc],k==='ST'&&['Region',(e,s)=>s.reg]].filter(Boolean)}
 const mkFresh=D=>{if(D.cols.length===1&&D.cols[0]==='Value'&&!Object.values(D.vals).some(a=>a.some(x=>x!=null&&x!=='')))D.cols=[]};
-function mkAddFact(i){const D=mset(),[name,fn]=mkFactList()[i],y=M.years.length?(mkFY||M.years[0]):null,col=name+(y&&!/Reserved|District|Lok Sabha seat|Region/.test(name)?' '+y:'');mkFresh(D);
+function mkAddFact(i){const D=mset(),[name,fn]=mkFactList()[i],y=M.years.length?(mkFY||M.years[0]):null,col=name+(y&&!/Reserved|District|Lok Sabha seat|Region|Holder now/.test(name)?' '+y:'');mkFresh(D);
   let j=D.cols.indexOf(col);if(j<0){D.cols.push(col);j=D.cols.length-1}M.seats.forEach((s,id)=>{const e=mkE(s,y),v=fn(e,s,mkPrevE(s,y));(D.vals[id]??=[])[j]=v==null?'':String(v)});
   D.show=j;S.mk.style.type='auto';S.mk.style.legend='';commit();mkRender(false);toast(`Added “${col}” for ${nf(M.seats.size)} ${unit()}s.`)}
 function mkAddCalc(){const D=mset(),{op,a,b}=mkCalc,A=D.cols[a],B=D.cols[b],ids=[...M.seats.keys()],va=id=>num(D.vals[id]?.[a]),vb=id=>num(D.vals[id]?.[b]);if(A==null)return;let name,fn;
@@ -1100,7 +1149,7 @@ const mk2=(D,filled)=>{const facts=mkFactList(),ys=M.years||[],co=(id,v)=>`<sele
   ${acc('stats','What the numbers say',M.sc?esc(M.sc.col):'no data yet',mkStats(D))}
   ${acc('table','Full table','every column side by side',`<div class="row"><input type="search" id="mk-q" placeholder="Find a ${unit()} in the table" value="${esc(mkQ)}" aria-label="Find in the table" style="flex:1;min-width:120px;background:var(--raise);border:1px solid var(--line);border-radius:8px;padding:7px 10px"><button class="btn sm" data-act="clearvals" ${Object.keys(D.vals).length?'':'disabled'}>Clear all values</button></div><div id="mkgridwrap">${mkGrid()}</div>`)}`};
 const swatches=()=>`<div class="swgrid">${QUICK.map(c=>`<button class="sw" style="background:${c}" data-brush="${c}" aria-pressed="${mkBrush===c}" aria-label="Brush ${c}"></button>`).join('')}<input type="color" class="cin" id="mk-brush" value="${d3.color(mkBrush).formatHex()}" aria-label="Any colour" style="width:24px;height:24px"></div>`;
-const mk3=(D)=>{const sc=M.sc,st=S.mk.style,painted=mkPainted(D),k=M.kind,nat=k==='IN'||(k==='PC'&&M.code==='IN');
+const mk3=(D)=>{const sc=M.sc,st=S.mk.style,painted=mkPainted(D),k=M.kind,nat=mkNat();
   const colour=sc?`${sc.isNum?`<div class="seg" role="group" aria-label="Colour style">${[['steps','Steps'],['smooth','Smooth'],['cat','Categories']].map(([v,t])=>`<button data-type="${v}" aria-pressed="${sc.type===v}">${t}</button>`).join('')}</div>`:'<p>This column holds text, so each value gets its own colour.</p>'}
     ${sc.type==='cat'?`<div class="group">${sc.cats.map(c=>`<label class="pcrow"><input type="color" class="cin" data-cat="${esc(sc.col+'|'+c)}" value="${d3.color(sc.color(c)).formatHex()}"><span>${esc(c)}</span><small>${sc.count(c)}</small></label>`).join('')}</div>`:
      `<div class="pals">${Object.keys(HEAT).map(p=>`<button title="${p}" aria-label="${p} palette" data-pal="${p}" aria-pressed="${st.pal===p}" style="background:linear-gradient(90deg,${d3.range(0,1.01,.2).map(t=>HEAT[p](.1+.9*t)).join(',')})"></button>`).join('')}</div>
@@ -1114,7 +1163,7 @@ const mk3=(D)=>{const sc=M.sc,st=S.mk.style,painted=mkPainted(D),k=M.kind,nat=k=
     ${D.cols.length>1?F.sel('Value shown in labels','mk.style.lcol',[['','Same column as the colours'],...D.cols.map(c=>[c,c])]):''}
     ${F.sel('On which '+unit()+'s','mk.style.lwhich',[['fit','Wherever the text fits'],['all','Every '+unit()+', even if crowded'],['data','Only those with a value or paint'],['pick','Only the ones I pick']])}
     ${F.range('Size','mk.style.lsize',.6,2.2,.05)}${F.color('Text colour','mk.style.lcolor','#14212a')}${F.chk('Bold','mk.style.lbold')}${F.chk('CAPITAL LETTERS','mk.style.lcase')}${F.chk('Soft outline so text stays readable','mk.style.lhalo')}${F.chk('Draw a pointer line when a label is dragged off its '+unit(),'mk.style.leader')}
-    ${M.groupOf?F.chk(`Also show ${k==='ST'?'district':'state'} names`,'mk.style.glabels')+(st.glabels?F.range(`${k==='ST'?'District':'State'} name size`,'mk.style.gsize',.7,2,.05):''):''}
+    ${M.groupOf?F.chk(`Also show ${k==='ST'&&!M.multi?'district':'state'} names`,'mk.style.glabels')+(st.glabels?F.range(`${k==='ST'&&!M.multi?'District':'State'} name size`,'mk.style.gsize',.7,2,.05):''):''}
     <p>Drag any label to move it. Click a ${unit()} to give it its own label text, or to keep its label always on.</p><div class="row"><button class="btn sm" data-act="resetlabs" ${Object.keys(D.lab).length?'':'disabled'}>Put moved labels back</button><button class="btn sm" data-act="clearcustom" ${Object.keys(D.custom).length+Object.keys(D.pick).length+Object.keys(D.hide).length?'':'disabled'}>Clear my label choices</button></div>`)}
   ${acc('circles','Circles',st.bubble&&D.cols.includes(st.bubble)?esc(st.bubble):'a second number as sized dots',`<p>Show a second column as circles on top of the colours, for example rally size over vote share.</p>${F.sel('Size by column','mk.style.bubble',[['','No circles'],...D.cols.map(c=>[c,c])])}${F.range('Largest circle','mk.style.bmax',6,50,1)}${F.color('Circle colour','mk.style.bcol','#14212a')}${F.range('See-through','mk.style.bop',.15,1,.05)}`)}
   ${acc('lines','Lines and outlines','borders, districts, highlights',`${F.color('Borders','mk.style.stroke','#ffffff')}${F.range('Border width','mk.style.sw',0,2.5,.1)}
@@ -1149,7 +1198,7 @@ const mkSoon=()=>{clearTimeout(mkTimer);mkTimer=setTimeout(()=>mkDraw(false),120
 
 /* ----- bringing data in ----- */
 function mkImport(d){if(!d||!d.rows.length){toast('That did not look like a table. It needs a header row and at least one more row.');return false}
-  const recs=[...M.seats.values()],{key,stc}=detectCols(d,recs,M.kind,M.code),{map,un}=matchRows({rows:d.rows,key,stc},recs,M.kind,M.code);
+  const recs=[...M.seats.values()],mkind=M.multi&&M.kind==='ST'?'IN':M.kind,{key,stc}=detectCols(d,recs,mkind,M.code),{map,un}=matchRows({rows:d.rows,key,stc},recs,mkind,M.code);
   const skip=/^(state|ut|s\.?\s*no\.?|sr\.?\s*no\.?|sl\.?\s*no\.?|ac[ _.]*(no\.?|number|name)?|pc[ _.]*(no\.?|number|name)?|seat([ _.]*(no\.?|name))?|no\.?|name|constituency|district|size)$/i;
   const use=d.cols.map((c,i)=>i).filter(i=>i!==key&&i!==stc&&!skip.test(String(d.cols[i]).trim()));
   if(!Object.keys(map).length){toast(`None of the rows matched a ${unit()} in ${M.name}. Check the map in step 1 matches your file.`);return false}
@@ -1248,12 +1297,15 @@ mkb.addEventListener('change',e=>{const t=e.target;if(t.closest('.mkgrid')||t.id
   if(t.id==='mk-show'){mset().show=+t.value;S.mk.style.type='auto';S.mk.style.legend=''}
   if(t.id==='mk-brush'){mkBar();mkSide();return}
   if(t.dataset.k==='mk.style.width')mkPrev=new Map();commit();mkDraw(false);if(t.tagName==='SELECT'||t.type==='checkbox'||t.type==='color'||t.dataset.k==='mk.style.width'){mkSide();mkBar();mkListAll()}});
-mkb.addEventListener('click',async e=>{const t=e.target.closest('[data-house],[data-area],[data-act],[data-type],[data-pal],[data-show],[data-delcol],[data-fix],[data-mx],[data-clear],[data-tool],[data-brush],[data-anndel],[data-fact],[data-selid],[data-selgrp],[data-selcat]');if(!t||t.disabled)return;const D=mset(),a=t.dataset.act;
+mkb.addEventListener('click',async e=>{const t=e.target.closest('[data-house],[data-area],[data-many],[data-act],[data-type],[data-pal],[data-show],[data-delcol],[data-fix],[data-mx],[data-clear],[data-tool],[data-brush],[data-anndel],[data-fact],[data-selid],[data-selgrp],[data-selcat]');if(!t||t.disabled)return;const D=mset(),a=t.dataset.act;
   if(t.dataset.fact!=null)return mkAddFact(+t.dataset.fact);if(a==='calc')return mkAddCalc();
   if(t.dataset.selid){mkSel=new Set([t.dataset.selid]);return mkSelChanged(t.dataset.selid)}
-  if(t.dataset.selgrp!=null||t.dataset.selcat!=null){const g=t.dataset.selgrp,c=t.dataset.selcat,gf=M.kind==='ST'?(r=>r.dist||'Unknown'):(r=>r.st);mkSel=new Set([...M.seats.values()].filter(r=>g!=null?gf(r)===g:String(D.vals[r.id]?.[D.show]??'')===c).map(r=>r.id));mkSelChanged();return toast(`${mkSel.size} ${unit()}s selected.`)}
+  if(t.dataset.selgrp!=null||t.dataset.selcat!=null){const g=t.dataset.selgrp,c=t.dataset.selcat,gf=!mkNat()&&M.kind==='ST'?(r=>r.dist||'Unknown'):(r=>r.st);mkSel=new Set([...M.seats.values()].filter(r=>g!=null?gf(r)===g:String(D.vals[r.id]?.[D.show]??'')===c).map(r=>r.id));mkSelChanged();return toast(`${mkSel.size} ${unit()}s selected.`)}
   if(t.dataset.house){if(t.dataset.house===S.mk.house)return;S.mk.house=t.dataset.house;await mkOpen(true);commit();return}
-  if(t.dataset.area){if(t.dataset.area===S.mk.scope)return;S.mk.scope=t.dataset.area;await mkOpen(true);commit();return}
+  if(t.dataset.many!=null){mkMulti=t.dataset.many==='1';if(!mkMulti&&S.mk.scope.includes('+')){S.mk.scope=S.mk.scope.split('+')[0];await mkOpen(true);commit();return}
+    if(mkMulti&&S.mk.scope==='IN'){S.mk.scope=S.scope!=='IN'&&areaOK1(S.mk.house,S.scope)?S.scope:'PB';await mkOpen(true);commit();return}mkSide();return}
+  if(t.dataset.area){const a=t.dataset.area;if(mkMulti&&a!=='IN'){let cs=S.mk.scope==='IN'?[]:S.mk.scope.split('+');cs=cs.includes(a)?cs.filter(c=>c!==a):[...cs,a];if(!cs.length)return toast('Keep at least one state on the map.');if(cs.length>12)return toast('Twelve states at most. For more, use All India.');S.mk.scope=cs.sort().join('+')}
+    else{if(a===S.mk.scope)return;S.mk.scope=a}await mkOpen(true);commit();return}
   if(t.dataset.mx)return mkExport(t.dataset.mx);if(t.dataset.tool)return mkSetTool(mkTool===t.dataset.tool?'select':t.dataset.tool);
   if(t.dataset.brush){mkBrush=t.dataset.brush;if(mkTool!=='paint')mkTool='paint';mkBar();mkSide();return}
   if(a==='pick')return pickFile('data');if(a==='paste')return pasteDialog();if(a==='template')return save(mkName()+'-template.csv',mkCSV(true));
@@ -1306,7 +1358,7 @@ function mkRuleIds(){const D=mset(),{k,p,n}=mkRule,all=[...M.seats.values()],val
   const f={all:()=>all,empty:()=>all.filter(r=>!has(r)&&!D.paint[r.id]),filled:()=>all.filter(has),painted:()=>all.filter(r=>D.paint[r.id]),invert:()=>all.filter(r=>!mkSel.has(r.id)),top:()=>ranked().slice(0,n),bottom:()=>ranked().slice(-n),atleast:()=>all.filter(r=>nv(r)>=num(p)),atmost:()=>all.filter(r=>nv(r)<=num(p)),is:()=>all.filter(r=>has(r)&&norm(val(r))===norm(p)),
     dist:()=>all.filter(r=>r.dist===p),pc:()=>all.filter(r=>r.pc===p),state:()=>all.filter(r=>r.st===p),party:()=>all.filter(r=>mkE(r)?.w[1]===p),runner:()=>all.filter(r=>mkE(r)?.r?.[1]===p),close:()=>all.filter(r=>{const e=mkE(r);return e?.mp!=null&&e.mp<(isFinite(num(p))?num(p):5)}),res:()=>all.filter(r=>r.type===p),flip:()=>all.filter(r=>{const e=mkE(r),q=mkPrevE(r);return e&&q&&q.w[1]!==e.w[1]})}[k];
   return(f?f():[]).map(r=>r.id)}
-function mkListHead(){const D=mset(),k=M.kind,full=k==='ST'||k==='PC',res=full||k==='IN',nat=k==='IN'||(k==='PC'&&M.code==='IN');
+function mkListHead(){const D=mset(),k=M.kind,full=k==='ST'||k==='PC',res=full||k==='IN',nat=mkNat();
   const rules=[['all','Everything'],['empty','Empty ones'],['filled','Ones with a value'],['painted','Painted ones'],['invert','Swap selected and unselected'],['top','Highest by value'],['bottom','Lowest by value'],['atleast','Value at least'],['atmost','Value at most'],['is','Value is exactly'],k==='ST'&&['dist','A whole district'],k==='ST'&&['pc','A whole Lok Sabha seat'],nat&&['state','A whole state'],res&&['party','Won by a party at the last election'],full&&['runner','Runner-up party at the last election'],res&&['close','Won by under this many %'],full&&['res','Reserved category'],full&&['flip','Changed hands at the last election']].filter(Boolean);
   if(!rules.some(r=>r[0]===mkRule.k))mkRule.k='all';
   $('#mlhead').innerHTML=`<div class="mlt"><b>${Unit()}s</b><small id="mlcount"></small></div>
@@ -1323,7 +1375,7 @@ function mkListAct(){const el=$('#mlact'),n=mkSel.size,D=mset();if(!n){el.innerH
    <div class="abr"><input type="text" id="ab-tag" placeholder="Tag them, e.g. Target seat" aria-label="Tag for the selected ${unit()}s"><button class="btn sm" data-ab="tag">Tag</button></div>
    ${one?`<div class="abr"><input type="text" id="ab-label" value="${esc(D.custom[one.id]||'')}" placeholder="Own label text for ${esc(one.name)}" aria-label="Label text"></div>`:''}`}
 function mkRowsData(){const D=mset(),q=norm(mkLQ);return[...M.seats.values()].filter(r=>{if(q&&!(norm(r.name).includes(q)||String(r.no)===mkLQ.trim()||norm(r.dist||r.st||'').includes(q)))return false;const v=D.vals[r.id]?.[D.show],has=v!=null&&v!=='';return mkFilter==='sel'?mkSel.has(r.id):mkFilter==='empty'?!has:mkFilter==='filled'?has:true})}
-function mkListRows(){const D=mset(),rows=mkRowsData(),cap=rows.slice(0,500),sub=r=>M.kind==='ST'?r.dist||'':M.kind==='DIST'||M.kind==='STATES'?r.n+' seats':r.st;M.rowIds=cap.map(r=>r.id);
+function mkListRows(){const D=mset(),rows=mkRowsData(),cap=rows.slice(0,500),sub=r=>M.kind==='ST'?(M.multi?[r.dist,r.st].filter(Boolean).join(', '):r.dist||''):M.multi?r.n+' seats, '+r.st:M.kind==='DIST'||M.kind==='STATES'?r.n+' seats':r.st;M.rowIds=cap.map(r=>r.id);
   $('#mlrows').innerHTML=(cap.map((r,i)=>{const on=mkSel.has(r.id);return`<div class="srow${on?' sel':''}" data-id="${r.id}" data-i="${i}"><input type="checkbox" class="sck" ${on?'checked':''} aria-label="Select ${esc(r.name)}"><span class="sn">${r.no}</span><button class="snm" title="${esc(r.name)}">${esc(r.name)}<small>${esc(sub(r))}</small></button><span class="scell"><i class="dot" style="background:${M.byId.get(r.id)?.fill||'transparent'}"></i><input class="sval" type="text" value="${esc(D.vals[r.id]?.[D.show]??'')}" data-id="${r.id}" aria-label="${esc(D.cols[D.show]||'Value')} for ${esc(r.name)}"><i class="fh" title="Drag up or down to copy this value"></i></span></div>`}).join('')||`<p class="hint">Nothing matches. Clear the search or pick “All”.</p>`)+(rows.length>500?`<p class="hint">Showing 500 of ${nf(rows.length)}. Search to reach the rest.</p>`:'')}
 function mkListAll(){if(!M)return;mkListHead();mkListAct();mkListRows()}
 function mkZoomSel(){const xs=[...mkSel].map(id=>M.byId.get(id)).filter(x=>x?.b);if(!xs.length)return;const c=M.ctx,b=[[d3.min(xs,x=>x.b[0][0]),d3.min(xs,x=>x.b[0][1])],[d3.max(xs,x=>x.b[1][0]),d3.max(xs,x=>x.b[1][1])]],k=clamp(Math.min(c.pw/Math.max(1,b[1][0]-b[0][0]),c.ph/Math.max(1,b[1][1]-b[0][1]))*.7,1,30);mkT=d3.zoomIdentity.translate(c.pw/2-k*(b[0][0]+b[1][0])/2,c.ph/2-k*(b[0][1]+b[1][1])/2).scale(k);mkDraw(false)}
@@ -1391,7 +1443,7 @@ async function goResults(house,scope){mkPopClose();if(dlg.open)dlg.close();if(S.
 const goHome=()=>goResults('AC','IN');
 $('#home').addEventListener('click',goHome);
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h===hashName())return;
-  if(h==='blank-maps')return appGo('maker');if(h===''||h==='india')return goHome();if(h==='lok-sabha')return goResults('PC',S.scope);
+  if(h==='blank-maps')return appGo('maker');if(h===''||h==='india')return goHome();if(h==='lok-sabha')return goResults('PC','IN');const l=/^ls-([a-z]{2})$/.exec(h)?.[1].toUpperCase();if(l&&areas().some(a=>a.code===l))return goResults('PC',l);
   const m=/^ac-([a-z]{2})$/.exec(h),code=m&&m[1].toUpperCase();if(code&&IDX.states.some(s=>s.code===code))return goResults('AC',code);setHash()});
 
 /* ================= one-page seat profile and what-if swing ================= */
@@ -1439,10 +1491,11 @@ function profileHTML(r,forFile){const hs=r.h||[],gen=hs.filter(h=>!h.b),e=E(r)||
      ${gen.length?`<h2>Who has held it</h2><div class="strip">${gen.slice().reverse().map(h=>`<div style="background:${pcol(h.w[1])};color:${lum(pcol(h.w[1]))>.62?'#14212a':'#fff'}">${h.y}<small>${esc(h.w[1])}</small></div>`).join('')}</div>`:''}</div></div>
    ${gen.length>1?`<h2>Trends across elections <span style="text-transform:none;letter-spacing:0;font-weight:400">(dashed line is the ${V.kind==='PC'?'national':'state'} average)</span></h2><div class="three"><div><h3>Turnout</h3>${spark(gen.map(h=>({y:h.y,v:h.to})).reverse(),c,[...ys].map(([y,s])=>({y,v:s.to})).reverse())}</div><div><h3>Winning margin</h3>${spark(gen.map(h=>({y:h.y,v:h.mp})).reverse(),c,[...ys].map(([y,s])=>({y,v:s.mp})).reverse())}</div><div><h3>Registered voters</h3>${spark(gen.map(h=>({y:h.y,v:h.el})).reverse(),c,null,'')}</div></div>`:''}
    ${hs.length?`<h2>Every election on record</h2><table><tr><th>Year</th><th>Winner</th><th>Party</th><th class="n">Votes</th><th class="n">Share</th><th>Runner-up</th><th class="n">Margin</th><th class="n">Turnout</th></tr>${hs.map(h=>`<tr><td>${h.y}${h.b?' (by)':''}</td><td>${esc(h.w[0]||'–')}</td><td>${opChip(h.w[1])}</td><td class="n">${nf(h.w[2])}</td><td class="n">${pf(h.w[3])}</td><td>${h.r?esc(h.r[0]||'')+' '+opChip(h.r[1]):'–'}</td><td class="n">${h.m!=null?nf(h.m)+' · ':''}${pf(h.mp)}</td><td class="n">${h.to!=null?pf(h.to):'–'}</td></tr>`).join('')}</table>`:''}
+   ${hs.some(h=>h.b&&!h.u&&h.r)?`<h2>By-elections in detail</h2>${hs.filter(h=>h.b&&!h.u&&h.r).slice(0,4).map(h=>{const cs=[h.w,h.r,...(h.c||[])].filter(Boolean);return`<h3>${h.dt?fdate(h.dt):h.y}${h.why?' · '+esc(h.why):''}</h3><table><tr><th>Candidate</th><th>Party</th><th class="n">Votes</th><th class="n">Vote share</th></tr>${cs.slice(0,8).map(q=>`<tr><td>${esc(q[0]||'–')}</td><td>${opChip(q[1])}</td><td class="n">${nf(q[2])}</td><td class="n">${pf(q[3]!=null?q[3]:h.vv?100*q[2]/h.vv:null)}</td></tr>`).join('')}${h.nv!=null?`<tr><td>None of the above</td><td>NOTA</td><td class="n">${nf(h.nv)}</td><td class="n">${pf(h.vv?100*h.nv/h.vv:null)}</td></tr>`:''}</table>${cs.length>8?`<p class="meta">${cs.length-8} more candidates took ${nf(d3.sum(cs.slice(8),q=>q[2]||0))} votes between them.</p>`:''}`}).join('')}`:''}
    ${nb.length||dist.length||pcs.length?`<div class="two"><div>${nb.length?`<h2>Neighbouring seats</h2><table>${nb.map(q=>{const qe=E(q);return`<tr><td>${esc(q.name)}</td><td>${qe?opChip(qe.w[1]):'–'}</td><td class="n">${pf(qe?.mp)}</td></tr>`}).join('')}</table>`:''}${dist.length?`<h2>${esc(r.dist)} district, ${dist.length} seats</h2><p>${tallyChips(dist)}</p>`:''}</div>
      <div>${pcs.length?`<h2>${esc(r.pc)} Lok Sabha seat</h2>${mp&&mp.h[0]?`<p>MP elected in ${mp.h[0].y}: <b>${esc(mp.h[0].w[0])}</b> ${opChip(mp.h[0].w[1])}, margin ${pf(mp.h[0].mp)}.</p>`:''}<p>${tallyChips(pcs)} across its ${pcs.length} assembly seats:</p><table>${pcs.map(q=>{const qe=E(q);return`<tr><td class="n">${q.no}</td><td>${q.id===r.id?'<b>'+esc(q.name)+'</b>':esc(q.name)}</td><td>${qe?opChip(qe.w[1]):'–'}</td><td class="n">${pf(qe?.mp)}</td></tr>`}).join('')}</table>`:''}</div></div>`:''}
    <h2>Your notes</h2>${forFile?`<div class="nt">${esc(note)||'<span style="color:#7b8a94">No notes added.</span>'}</div>`:`<textarea id="op-notes" placeholder="Ground reports, caste and community mix, local issues, candidates to watch. Saved in this browser and included when you save the page." aria-label="Your notes on this seat">${esc(note)}</textarea>`}
-   <p class="foot">Results: TCPD Indian Elections Data (Ashoka University), Election Commission of India, Janadesh. Boundaries: DataMeet. By-elections after early 2023 are not included. Census figures such as literacy or community mix are not part of this data. Made with Mapwright.</p></article>`}
+   <p class="foot">Results: TCPD Indian Elections Data (Ashoka University) and Election Commission of India reports, with by-elections to October 2026. Boundaries: DataMeet. Census figures such as literacy or community mix are not part of this data. Made with Mapwright.</p></article>`}
 let opId=null;
 async function openProfile(id){const r=V.recs.get(id);if(!r)return;opId=id;S.notes??={};if(V.kind==='ST'&&!LSD){try{LSD=await J('res/LS.json')}catch(e){}}
   dlg.classList.add('big');dlg.innerHTML=`<style>${OP_CSS}</style><div class="opbar"><b>One-page profile</b><span class="row"><button class="btn sm pri" data-op="save">Save as a web page</button><button class="btn sm" data-op="copy">Copy a text summary</button><button class="btn sm" data-close>Close</button></span></div><div class="opwrap">${profileHTML(r)}</div>`;dlg.showModal();dlg.scrollTop=0}
@@ -1467,9 +1520,9 @@ function swingHTML(){const w=swingCalc(),o=(list,cur,all)=>`${all?`<option value
 /* ================= boot ================= */
 (async()=>{try{IDX=await J('res/index.json');FULL=IDX.full||{}}catch(e){$('#pbody').innerHTML='<div class="note">The election data did not load. Reload the page to try again.</div>';return}
   try{const j=localStorage.getItem('mapwright-v2');if(j){const o=JSON.parse(j);if(o&&o.v===2)S={...DEF(),...o,look:{...DEF().look,...o.look},focus:{...DEF().focus,...o.focus},heat:{...DEF().heat,...o.heat},text:{...DEF().text,...o.text},mk:{...MKDEF(),...o.mk,style:{...MKDEF().style,...o.mk?.style},text:{...MKDEF().text,...o.mk?.text}}}}}catch(e){}
-  const hsh=location.hash.slice(1);if(hsh==='blank-maps')S.app='maker';else if(hsh)S.app='results';if(hsh==='lok-sabha')S.house='PC';else if(hsh==='india'){S.house='AC';S.scope='IN'}else if(/^ac-[a-z]{2}$/.test(hsh)&&IDX.states.some(s=>s.code===hsh.slice(3).toUpperCase())){S.house='AC';S.scope=hsh.slice(3).toUpperCase()}
-  if(S.scope!=='IN'&&!IDX.states.some(s=>s.code===S.scope))S.scope='IN';
-  if(S.mk.scope!=='IN'&&!IDX.states.some(s=>s.code===S.mk.scope))S.mk.scope='PB';
+  const hsh=location.hash.slice(1);if(hsh==='blank-maps')S.app='maker';else if(hsh)S.app='results';if(hsh==='lok-sabha'){S.house='PC';S.scope='IN'}else if(/^ls-[a-z]{2}$/.test(hsh)&&areas().some(a=>a.code===hsh.slice(3).toUpperCase())){S.house='PC';S.scope=hsh.slice(3).toUpperCase()}else if(hsh==='india'){S.house='AC';S.scope='IN'}else if(/^ac-[a-z]{2}$/.test(hsh)&&IDX.states.some(s=>s.code===hsh.slice(3).toUpperCase())){S.house='AC';S.scope=hsh.slice(3).toUpperCase()}
+  if(S.scope!=='IN'&&!areas().some(a=>a.code===S.scope&&(S.house==='PC'||a.ac)))S.scope='IN';
+  if(!areaOK(S.mk.house,S.mk.scope))S.mk.scope=S.mk.house==='ST'?'IN':'PB';
   setAppUI();if(S.app==='maker')await mkOpen(true);else await openView(true);commit()})();
 window.claude?.use?.('downloads').then(d=>{dl=d}).catch(()=>{});
 </script>

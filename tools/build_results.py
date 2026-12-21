@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Join election results from three open sources into compact per-state files.
-Sources (see app footer): TCPD Lok Dhaba (via albinpjames/Election-Statistics),
-ECI results scraped by thecont1/india-votes-data, and the Janadesh open data compilation."""
+Sources (see app footer): TCPD Lok Dhaba (via albinpjames/Election-Statistics) up to May 2023,
+ECI statistical reports and by-election index cards as packaged by in-rolls/eci_results (MIT) from 2022 on,
+and ECI results scraped by thecont1/india-votes-data (used to cross-check winners)."""
 import pandas as pd, numpy as np, json, glob, os, re, collections, sys
 
 SRC = '/home/claude/src_data'
 TC = SRC + '/Election-Statistics/Election Data/'
 IV = SRC + '/india-votes-data/data/'
 JD = SRC + '/janadesh/data/'
+IR = SRC + '/eci_results/data/release/'
 OUT = '/home/claude/mw/res'
 os.makedirs(OUT, exist_ok=True)
 
@@ -59,6 +61,11 @@ for _, r in pt.iterrows():
     FULL.setdefault(a, re.sub(r'\s+', ' ', str(r['name'])).strip())
 for k, v in MANUAL.items():
     NAME2ABV[k] = v; FULL.setdefault(v, k)
+FULL.update({'RD': 'Raijor Dal', 'RMPI': 'Revolutionary Marxist Party of India', 'CMPKSC': 'Communist Marxist Party Kerala State Committee', 'JKAP': 'Jammu and Kashmir Apni Party',
+ 'BGPM': 'Bharatiya Gorkha Prajatantrik Morcha', 'RSPS': 'Rashtriya Samaj Paksha', 'TVK': 'Tamilaga Vettri Kazhagam', 'AISF': 'All India Secular Front', 'KC(J)': 'Kerala Congress (Jacob)',
+ 'KC(B)': 'Kerala Congress (B)', 'HLP': 'Haryana Lokhit Party', 'JKPC': 'Jammu & Kashmir People Conference', 'KC': 'Kerala Congress', 'BRS': 'Bharat Rashtra Samithi',
+ 'JKNPP(I)': 'Jammu & Kashmir National Panthers Party (India)', 'SAD(A)': 'Shiromani Akali Dal (Amritsar)', 'MBT': 'Majlis Bachao Tahreek', 'INL': 'Indian National League',
+ 'BVA': 'Bahujan Vikas Aaghadi', 'C(S)': 'Congress (Secular)'})
 FULL.update({'IND': 'Independent', 'TRS': 'Telangana Rashtra Samithi', 'JD(U)': 'Janata Dal (United)', 'JD(S)': 'Janata Dal (Secular)', 'SHS': 'Shiv Sena',
  'CPI(M)': 'Communist Party of India (Marxist)', 'SAD': 'Shiromani Akali Dal', 'AIADMK': 'All India Anna Dravida Munnetra Kazhagam', 'LJP': 'Lok Janshakti Party',
  'JVM': 'Jharkhand Vikas Morcha (Prajatantrik)', 'MNF': 'Mizo National Front', 'SDF': 'Sikkim Democratic Front', 'JKPDP': 'Jammu & Kashmir Peoples Democratic Party',
@@ -78,7 +85,10 @@ EXTRA = {'Shiromani Akali Dal (Amritsar)(Simranjit Singh Mann)': 'SAD(A)', 'Jan 
 for k, v in EXTRA.items():
     NAME2ABV[k] = v; FULL.setdefault(v, k)
 CODE_FIX = {'JaKP': 'JKP', 'RaLtP': 'RLP', 'CPI(Marxist)': 'CPI(M)', 'CPI(M (L)L)': 'CPI(ML)L', 'HaLP': 'HLP', 'JD(United)': 'JD(U)', 'MAG': 'MGP', 'ADS': 'AD(S)',
-            'ASPKR': 'ASP(KR)', 'nan': 'UNK', 'SHSUBT': 'SS(UBT)', 'NCPSP': 'NCP(SP)'}
+            'ASPKR': 'ASP(KR)', 'nan': 'UNK', 'SHSUBT': 'SS(UBT)', 'NCPSP': 'NCP(SP)',
+            # labels used by the ECI-report files (in-rolls) and TCPD for parties the older rows spell differently
+            'LJPRV': 'LJP(RV)', 'RSHTLKM': 'RLM', 'JPC': 'JKPC', 'KEC': 'KC', 'KEC(J)': 'KC(J)', 'KEC(B)': 'KC(B)', 'BHRTADVSIP': 'BAP', 'RSHYVSWBHM': 'RYSP',
+            'JPDP': 'JKPDP', 'VOTPP': 'VPP', 'RJRD': 'RD', 'ASMJTYP': 'AJP', 'JAKAP': 'JKAP', 'JNSRJP': 'JSUP', 'JNSKJNDL': 'JD(L)', 'HALP': 'HLP', 'RMPOI': 'RMPI', 'JKNPPI': 'JKNPP(I)', 'JCC(J)': 'JCCJ'}
 def squash(n): return re.sub(r"[^a-z0-9]", '', str(n).lower())
 SQ = {squash(k): v for k, v in NAME2ABV.items()}
 KNOWN = set(NAME2ABV.values()) | set(FULL)
@@ -151,13 +161,22 @@ def tcpd_state(code):
 
 def election_from_rows(g, year, src, by=False, with_x=True):
     """g: candidate rows for one seat in one poll (TCPD)."""
+    nota = g[g.Party == 'NOTA']
     g = g[g.Party != 'NOTA'].sort_values('Votes', ascending=False)
     if not len(g): return None
-    vv = num(g.Valid_Votes.iloc[0]); w = g.iloc[0]; r = g.iloc[1] if len(g) > 1 else None
+    w = g.iloc[0]; r = g.iloc[1] if len(g) > 1 else None
+    mo = num(w.get('month'))
+    if num(w.Votes) is None:  # elected unopposed: no poll was held
+        e = {'y': int(year), 's': src, 'w': [tc(w.Candidate), w.Party, None, None], 'u': 1, 'nc': 1}
+        if by: e['b'] = 1
+        if mo: e['mo'] = mo
+        return e
+    vv = num(g.Valid_Votes.iloc[0])
     tot = vv or int(g.Votes.sum())
     sh = lambda v: round(100 * v / tot, 1) if tot else None
     e = {'y': int(year), 's': src, 'w': [tc(w.Candidate), w.Party, num(w.Votes), sh(w.Votes)]}
     if by: e['b'] = 1
+    if mo: e['mo'] = mo
     if r is not None:
         e['r'] = [tc(r.Candidate), r.Party, num(r.Votes), sh(r.Votes)]
         e['m'] = num(w.Votes - r.Votes); e['mp'] = round(100 * (w.Votes - r.Votes) / tot, 1) if tot else None
@@ -166,7 +185,8 @@ def election_from_rows(g, year, src, by=False, with_x=True):
     if to: e['to'] = to
     if el: e['el'] = el
     e['nc'] = int(len(g))
-    e['c'] = [[tc(x.Candidate), x.Party, num(x.Votes)] for x in g.iloc[2:5].itertuples()]
+    e['c'] = [[tc(x.Candidate), x.Party, num(x.Votes)] for x in (g.iloc[2:] if by else g.iloc[2:8]).itertuples()]
+    if len(nota) and num(nota.Votes.iloc[0]) is not None: e['nv'] = num(nota.Votes.iloc[0])
     if with_x:
         x = {}
         if isinstance(w.get('Sex'), str) and w.get('Sex') in 'MFO': x['s'] = w.get('Sex')
@@ -180,6 +200,35 @@ def election_from_rows(g, year, src, by=False, with_x=True):
         if nt and nt > 0: x['n'] = nt
         if x: e['x'] = x
     return e
+
+# ------------------------------------------------------------------ ECI reports and by-election cards (in-rolls/eci_results)
+def ir_read(f):
+    d = pd.read_csv(IR + f, low_memory=False); d['Party'] = d.Party.map(norm_tcpd)
+    d.loc[(d.Party == 'TRS') & (d.Year >= 2023), 'Party'] = 'BRS'  # renamed in late 2022; TCPD's list keeps the old label
+    return d
+ir_ae = ir_read('AE_2023_2026.csv.gz'); ir_by = ir_read('AE_byelections_2022_2026.csv.gz')
+cards = pd.read_csv(IR + 'byelection_cards.csv')
+def why(t):
+    t = str(t or '').lower()
+    if re.search(r'death|died|demise|expired|passed away', t): return 'Death of the sitting member'
+    if re.search(r'disqualif|convict|unseat|void|set aside', t): return 'Disqualification'
+    if re.search(r'resign', t): return 'Resignation'
+    if re.search(r'elected|lok sabha|parliament|vacat', t): return 'Seat vacated'
+    return ''
+CARD = {}
+for r in cards.itertuples():
+    d, m, y = str(r.Poll_Date).split('-')
+    CARD[(r.election, r.State_Name, int(r.Constituency_No), int(r.Year), int(r.month))] = (f'{y}-{m}-{d}', why(r.Reason))
+def ir_name(code): return STATES[code][1].replace('_and_', '_&_')
+def by_from_ir(g, kind='assembly'):
+    w = g.iloc[0]; y = int(w.Year)
+    e = election_from_rows(g, y, 'ECI', by=True)
+    if not e: return None
+    dt, wy = CARD.get((kind, w.State_Name, int(w.Constituency_No), y, int(w.month)), (None, ''))
+    if dt: e['dt'] = dt
+    if wy: e['why'] = wy
+    return e
+SORTKEY = lambda e: (-e['y'], -(e.get('mo') or (12.5 if e.get('b') else 0)))
 
 # ------------------------------------------------------------------ ECI scrape (india-votes-data)
 def iv_state(code):
@@ -260,18 +309,53 @@ for code, (name, tf, slug, seats) in STATES.items():
     for (y, mth, no), g in d[d.Poll_No > 0].groupby(['Year', d.month.fillna(0), 'Constituency_No']):
         e = election_from_rows(g, y, 'TCPD', by=True)
         if e and int(no) in acs: acs[int(no)]['h'].append(e); nby += 1
-    # ECI scrape
-    ivd = iv_state(code)
-    cross = None
-    post = None
-    for y, dd in sorted(ivd.items()):
+    # ECI statistical reports (in-rolls): general elections after TCPD ends
+    post = None; ircheck = {}
+    ig = ir_ae[ir_ae.State_Name == ir_name(code)]
+    for y, gy in ig.groupby('Year'):
+        y = int(y)
         if code in POST and POST[code] == y:
             rows = []
-            for no, g in dd.groupby('constituency_no'):
-                e = election_from_iv(g, y)
-                if e: rows.append({'no': int(no), 'n': tc(g.constituency.iloc[0]), **{k: e[k] for k in ('w', 'r', 'm', 'mp', 'vv') if k in e}})
+            for no, g in gy.groupby('Constituency_No'):
+                e = election_from_rows(g, y, 'ECI', with_x=False)
+                if e: rows.append({'no': int(no), 'n': tc(g.Constituency_Name.iloc[0]), 't': str(g.Constituency_Type.iloc[0]) if isinstance(g.Constituency_Type.iloc[0], str) else 'GEN',
+                                   **{k: e[k] for k in ('w', 'r', 'm', 'mp', 'vv', 'to', 'el', 'nc', 'c', 'nv', 'mo') if k in e}})
             tally = collections.Counter(r['w'][1] for r in rows)
             post = {'y': y, 'seats': rows, 'tally': tally.most_common()}
+            continue
+        if y in gen_years: continue
+        for no, g in gy.groupby('Constituency_No'):
+            e = election_from_rows(g, y, 'ECI')
+            if e:
+                acs[int(no)]['h'].append(e)
+                if 'n' not in acs[int(no)]: acs[int(no)].update({'n': tc(g.Constituency_Name.iloc[0]), 't': str(g.Constituency_Type.iloc[0]) if isinstance(g.Constituency_Type.iloc[0], str) else 'GEN', 'd': '', 'r': ''})
+        gen_years[y] = 'ECI'; ircheck[y] = 1
+    # by-elections from ECI index cards (in-rolls), March 2022 on
+    ib = ir_by[ir_by.State_Name == ir_name(code)]
+    nby2 = 0
+    for (y, mth, no, pn), g in ib.groupby(['Year', 'month', 'Constituency_No', 'Poll_No']):
+        e = by_from_ir(g)
+        if not e: continue
+        if int(g.DelimID.iloc[0]) == 5 and code in POST:
+            if post:
+                row = next((r for r in post['seats'] if r['no'] == int(no)), None)
+                if row is not None: row.setdefault('by', []).append(e); nby2 += 1
+            continue
+        if int(no) in acs:
+            if any(h.get('b') and h['y'] == e['y'] and h['w'][1] == e['w'][1] and h['w'][2] == e['w'][2] for h in acs[int(no)]['h']): continue  # already in TCPD
+            acs[int(no)]['h'].append(e); nby2 += 1
+    nby += nby2
+    # ECI scrape: fallback and cross-check
+    ivd = iv_state(code)
+    cross = None
+    for y, dd in sorted(ivd.items()):
+        if code in POST and POST[code] == y:
+            if post:
+                agree = tot = 0
+                for no, g in dd.groupby('constituency_no'):
+                    e = election_from_iv(g, y); t = next((r for r in post['seats'] if r['no'] == int(no)), None)
+                    if e and t: tot += 1; agree += (e['w'][1] == t['w'][1])
+                cross = (y, agree, tot)
             continue
         if y in gen_years:  # both sources: cross-check winners, keep TCPD (it has turnout and electors)
             agree = tot = 0
@@ -301,12 +385,12 @@ for code, (name, tf, slug, seats) in STATES.items():
     # tidy
     names_ok = names_tot = 0
     for no, a in acs.items():
-        a['h'].sort(key=lambda e: (-e['y'], -e.get('b', 0)))
+        a['h'].sort(key=SORTKEY)
         a.pop('_y', None)
         # keep extra candidates only for the newest general election
         first = True
         for e in a['h']:
-            if e.get('b') or not first: e.pop('c', None)
+            if not e.get('b') and not first: e.pop('c', None); e.pop('nv', None)
             if not e.get('b') and first: first = False
         sm = shp_meta[code].get(no)
         if sm:
@@ -323,6 +407,15 @@ for code, (name, tf, slug, seats) in STATES.items():
     for no, a in acs.items():
         e = next((h for h in a['h'] if h['y'] == latest and not h.get('b')), None)
         if e: tally[e['w'][1]] += 1
+    # seats whose holder changed (or was re-elected) at a by-election after the latest general election
+    bw = {}
+    for no, a in acs.items():
+        if a['h'] and a['h'][0].get('b') and a['h'][0]['y'] >= latest and any(h['y'] == latest and not h.get('b') for h in a['h']):
+            e = a['h'][0]; bw[str(no)] = [e['w'][1], e.get('mp'), e['y']]
+    if post:
+        for r in post['seats']:
+            if r.get('by'): r['by'].sort(key=SORTKEY)
+        post['now'] = collections.Counter((r['by'][0]['w'][1] if r.get('by') else r['w'][1]) for r in post['seats']).most_common()
     missing_geo = sorted(set(acs) - set(shp_names[code]))
     missing_res = sorted(set(shp_names[code]) - set(acs))
     notes = []
@@ -333,7 +426,7 @@ for code, (name, tf, slug, seats) in STATES.items():
     st = {'code': code, 'name': name, 'seats': len(acs), 'years': years, 'src': {str(k): v for k, v in gen_years.items()}, 'notes': notes, 'acs': {str(k): acs[k] for k in sorted(acs)}}
     if post: st['post'] = post
     json.dump(st, open(f'{OUT}/{code}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
-    index['states'].append({'code': code, 'name': name, 'seats': len(acs), 'years': years, 'latest': latest, 'tally': tally.most_common(), 'post': ({'y': post['y'], 'tally': post['tally']} if post else None),
+    index['states'].append({'code': code, 'name': name, 'seats': len(acs), 'years': years, 'latest': latest, 'tally': tally.most_common(), 'post': ({'y': post['y'], 'tally': post['tally'], 'now': post['now']} if post else None), 'bw': bw,
                             'w': {str(no): [e['w'][1], e.get('mp'), a.get('n', '')] for no, a in acs.items() for e in [next((h for h in a['h'] if h['y'] == latest and not h.get('b')), None)] if e}})
     report.append((code, len(acs), years, [gen_years[y] for y in years], nby, cross, f'{names_ok}/{names_tot}', len(missing_geo), len(missing_res), tally.most_common(6), (post and post['tally'][:5])))
 

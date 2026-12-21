@@ -52,8 +52,37 @@ for (st,nm) in order:
     if r is not None and tot: e.update({'r':[tc(r.Candidate),r.Party,int(r.Votes),round(100*r.Votes/tot,1)],'m':int(w.Votes-r.Votes),'mp':round(100*(w.Votes-r.Votes)/tot,1)})
     e['vv']=tot; e['nc']=len(gg); e['c']=[[tc(x.Candidate),x.Party,int(x.Votes)] for x in gg.iloc[2:5].itertuples()]
     pcs[pid]['h'].append(e)
-for p in pcs.values(): p['h'].sort(key=lambda e:-e['y'])
+# 2024 turnout, electors and winner details from ECI's statistical report (in-rolls), matched to the rows above by the winner's votes
+g24=ir_read('GE_2024.csv.gz'); byv=collections.defaultdict(list)
+for pid,p in pcs.items():
+    e=next((e for e in p['h'] if e['y']==2024),None)
+    if e: byv[e['w'][2]].append(pid)
+enr=bad=0
+for (st,no),gg in g24.groupby(['State_Name','Constituency_No']):
+    e=election_from_rows(gg,2024,'ECI')
+    c=byv.get(e['w'][2],[])
+    if len(c)!=1:
+        s_=stn(st.replace('_',' ')); pid=find(s_,gg.Constituency_Name.iloc[0],None)
+        t1=pid and next((x for x in pcs[pid]['h'] if x['y']==2024),None)
+        c=[pid] if t1 and t1['w'][1]==e['w'][1] and abs(t1['w'][2]-e['w'][2])<=max(2000,0.01*e['w'][2]) else []
+    if len(c)!=1: bad+=1; print('  no 2024 match',st,no,gg.Constituency_Name.iloc[0],e['w']); continue
+    t0=next(x for x in pcs[c[0]]['h'] if x['y']==2024)
+    if t0['w'][1]!=e['w'][1]: print('  party differs',st,no,t0['w'],e['w'])
+    for k in ('to','el','x','nv','mo'):
+        if k in e: t0[k]=e[k]
+    t0['c']=e.get('c',t0.get('c',[])); t0['nc']=e['nc']; enr+=1
+print('2024 rows enriched',enr,'unmatched',bad)
+# Lok Sabha by-elections, 2022 on (ECI index cards, in-rolls)
+gb=ir_read('GE_byelections_2022_2026.csv.gz'); nb=0
+for (st,y,mth,no),gg in gb.groupby(['State_Name','Year','month','Constituency_No']):
+    s_=stn(st.replace('_',' ')); nm=gg.Constituency_Name.iloc[0]
+    pid=find(s_,nm,None) or find(s_,nm,int(no))
+    if not pid: print('  by-election not placed',st,y,nm); continue
+    e=by_from_ir(gg,'lok_sabha')
+    if e: pcs[pid]['h'].append(e); nb+=1; print('  by-election',y,mth,s_,pcs[pid]['n'],e['w'],e.get('dt'),e.get('why'))
+print('LS by-elections',nb)
+for p in pcs.values(): p['h'].sort(key=SORTKEY)
 for y in (2024,2019,2014,2009):
-    t=collections.Counter(e['w'][1] for p in pcs.values() for e in p['h'] if e['y']==y); print(y,sum(t.values()),t.most_common(9))
-print('unmatched',dict(miss)); print('dupe years',sum(1 for p in pcs.values() if len({e['y'] for e in p['h']})!=len(p['h'])),'short',[(p['st'],p['n'],[e['y'] for e in p['h']]) for p in pcs.values() if len(p['h'])!=4])
+    t=collections.Counter(e['w'][1] for p in pcs.values() for e in p['h'] if e['y']==y and not e.get('b')); print(y,sum(t.values()),t.most_common(9))
+print('unmatched',dict(miss)); print('seats without four general elections',[(p['st'],p['n'],[e['y'] for e in p['h']]) for p in pcs.values() if len([e for e in p['h'] if not e.get('b')])!=4])
 json.dump({'years':[2024,2019,2014,2009],'pcs':pcs,'full':FULL},open(OUT+'/LS.json','w'),ensure_ascii=False,separators=(',',':'))

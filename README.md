@@ -2,8 +2,8 @@
 
 A browser tool for India's constituency maps. It has two parts:
 
-- **Results** shows who won every assembly seat (4,120 seats in 31 states and union territories) and every Lok Sabha seat (543 seats, 2009 to 2024), with each seat's past elections, a one-page profile, and tools to recolour the map or analyse your own sheet against it.
-- **Blank maps** gives an empty map of any state (assembly seats, Lok Sabha seats, districts, or all states) that you fill yourself: type or paste values into the seat list, select several seats at once, colour and label them, then export the map.
+- **Results** shows who won every assembly seat (4,120 seats in 31 states and union territories) and every Lok Sabha seat (543 seats, 2009 to 2024), for the whole country or one state at a time. Each seat has its past elections, by-elections with every candidate's votes and vote share, and a one-page profile. By-elections can be counted on the map and in the totals with one tick.
+- **Blank maps** gives an empty map of any state, or several states together on one sheet (assembly seats, Lok Sabha seats, districts, or all states), that you fill yourself: type or paste values into the seat list, select several seats at once, colour and label them, then export the map.
 
 Everything runs in the browser. There is no server and no sign-in, and nothing you type is sent anywhere. Saved work stays in the browser you made it in.
 
@@ -40,7 +40,7 @@ Then open http://localhost:8000 in a browser. An internet connection is needed t
 | `res/<CODE>.json` | Assembly results for one state, every election on record (31 files). |
 | `res/LS.json` | Lok Sabha results, 2009 to 2024. |
 | `res/index.json` | The list of states, with the latest tally for each. |
-| `tools/` | The scripts that built the files in `res/`. Kept for reference: they expect the source data in fixed folders and will need their paths changed before they run anywhere else. |
+| `tools/` | The scripts that built the files in `res/` (`build_results.py` for assemblies, then `build_ls.py` for the Lok Sabha). Kept for reference: they expect the source data in fixed folders and will need their paths changed before they run anywhere else. |
 | `.nojekyll` | Tells GitHub Pages to serve the files as they are. |
 
 State codes are the usual two letters (`PB` Punjab, `UP` Uttar Pradesh, `TS` Telangana, and so on).
@@ -48,18 +48,21 @@ State codes are the usual two letters (`PB` Punjab, `UP` Uttar Pradesh, `TS` Tel
 ## Data and credits
 
 - **Boundaries**: [DataMeet India community maps](https://github.com/datameet/maps), shared under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Assembly seats are from the 2008 delimitation file; Lok Sabha seats are from the 2019 file. Shapes were simplified and repaired for the web.
-- **Results up to 2023**: TCPD Indian Elections Data v2.0, Trivedi Centre for Political Data, Ashoka University (Lok Dhaba), read from the copy in [albinpjames/Election-Statistics](https://github.com/albinpjames/Election-Statistics).
-- **Results 2022 to 2026**: Election Commission of India results gathered by [thecont1/india-votes-data](https://github.com/thecont1/india-votes-data) (MIT licence).
-- **Nine elections in 2023 and 2024** (Andhra Pradesh, Arunachal Pradesh, Chhattisgarh, Madhya Pradesh, Mizoram, Odisha, Rajasthan, Sikkim, Telangana): [TactualCoder24/janadesh](https://github.com/TactualCoder24/janadesh).
+- **Results up to May 2023**: TCPD Indian Elections Data v2.0, Trivedi Centre for Political Data, Ashoka University (Lok Dhaba), read from the copy in [albinpjames/Election-Statistics](https://github.com/albinpjames/Election-Statistics).
+- **General elections from late 2023, and by-elections from March 2022 to October 2026**: the Election Commission of India's statistical reports and by-election index cards, as packaged by [in-rolls/eci_results](https://github.com/in-rolls/eci_results) (MIT licence). This covers 20 assembly elections, 157 assembly by-elections and 9 Lok Sabha by-elections, plus turnout and electors for the 2024 Lok Sabha election.
+- **Cross-check, and the 2024 Lok Sabha winners and runners-up**: Election Commission results pages gathered by [thecont1/india-votes-data](https://github.com/thecont1/india-votes-data) (MIT licence). Where both collections cover an election, every seat's winner agrees.
 
-The Election-Statistics and janadesh repositories do not state a licence. The figures in them are official election results. If you plan to republish this data widely, check the terms of the original sources first.
+The Election-Statistics repository does not state a licence. The figures in it are official election results. If you plan to republish this data widely, check the terms of the original sources first.
 
 ## Known gaps
 
-- Assam (2023) and Jammu & Kashmir (2022) were redrawn after the boundary files were made. Their maps show the older seats; results from the newer seats appear as a list.
+- Assam (2023) and Jammu & Kashmir (2022) were redrawn after the boundary files were made. Their maps show the older seats; results from the newer seats, and by-elections in them, appear as a list.
 - 24 city seats (20 in Gujarat, 4 in Madhya Pradesh) and Sikkim's Sangha seat have results but no outline on the map.
-- By-elections after early 2023 are not included.
-- Arunachal Pradesh and Sikkim 2024 have the winner and runner-up only.
+- By-elections run to October 2026. Older by-elections (before 2022) have no polling date in the source, so they show the year only.
+- Each seat keeps the top eight candidates of its latest general election and the top two of earlier ones. By-elections keep every candidate.
+- "Votes by party" adds up those leading candidates, so a small party's total can miss seats where it finished lower.
+- Ten Arunachal Pradesh seats in 2024 and three by-elections were won unopposed, so they have no votes.
+- On a blank map of several states, district shapes and seat boundaries come from each state's own file. Neighbouring-seat lookups do not cross a state border.
 - Ladakh is shown inside Jammu & Kashmir on the Lok Sabha map, as in the 2019 file.
 - There is no census data (literacy, community mix and so on). Add your own through the Data step or the seat notes.
 - The "what if" swing tool applies one uniform swing to every seat. Treat its output as a rough estimate.
