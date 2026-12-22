@@ -3,7 +3,7 @@
 A browser tool for India's constituency maps. It has two parts:
 
 - **Results** shows who won every assembly seat (4,120 seats in 31 states and union territories) and every Lok Sabha seat (543 seats, 2009 to 2024), for the whole country or one state at a time. Each seat shows the top four candidates of every election on record (name, party, votes and vote share), by-elections with every candidate, and a one-page profile. A Lok Sabha seat also lists the assembly seats inside it, with the top four of each. By-elections can be counted on the map and in the totals with one tick.
-- **Blank maps** gives an empty map of any state, or several states together on one sheet (assembly seats, Lok Sabha seats, districts, or all states), that you fill yourself: type or paste values into the seat list, select several seats at once, colour and label them, then export the map.
+- **Blank maps** gives an empty map of any state, or several states together on one sheet (assembly seats, Lok Sabha seats, districts, or all states), that you fill yourself: type or paste values into the seat list, select several seats at once, colour and label them, then export the map. A heatmap switch colours every seat by one number on a smooth ramp, with a choice of colours, rank or log spread, a pinned middle value, and an optional blur that turns the map into a smooth heat surface.
 
 Everything runs in the browser. There is no server and no sign-in, and nothing you type is sent anywhere. Saved work stays in the browser you made it in.
 

@@ -461,6 +461,9 @@ const PRESET={punjab:{AAP:'#EAB308',INC:'#16A34A',BJP:'#F97316',SAD:'#1E3A8A',BS
 const CB=['#0072B2','#E69F00','#009E73','#D55E00','#CC79A7','#56B4E9','#F0E442','#333333'];
 const QUICK=['#ef4444','#991b1b','#f97316','#eab308','#fde047','#22c55e','#14532d','#14b8a6','#06b6d4','#3b82f6','#1e3a8a','#a855f7','#ec4899','#6b7280','#d1d5db','#111827'];
 const HEAT={Teal:d3.interpolateYlGnBu,Sun:d3.interpolateYlOrRd,Leaf:d3.interpolateGreens,Sky:d3.interpolateBlues,Plum:d3.interpolatePurples,Ember:t=>d3.interpolateInferno(1-t),Viridis:t=>d3.interpolateViridis(1-t),'Red to green':d3.interpolateRdYlGn,'Red to blue':d3.interpolateRdBu};
+// heatmap colour ramps, low to high
+const HRAMP={Heat:d3.interpolateYlOrRd,Thermal:d3.interpolateTurbo,'Cool to hot':t=>d3.interpolateRdBu(1-t),'Red amber green':d3.interpolateRdYlGn,Reds:t=>d3.interpolateReds(.1+.9*t),Oranges:t=>d3.interpolateOranges(.1+.9*t),Blues:t=>d3.interpolateBlues(.1+.9*t),Greens:t=>d3.interpolateGreens(.1+.9*t),Purples:t=>d3.interpolatePurples(.1+.9*t),Magma:t=>d3.interpolateMagma(1-.9*t),Teal:t=>d3.interpolateYlGnBu(.05+.95*t),Custom:null};
+const hrampFn=st=>st.hramp==='Custom'?d3.interpolateRgbBasis(st.hmid3?[st.hlo||'#fff3b0',st.hmid||'#fd8d3c',st.hhi||'#b10026']:[st.hlo||'#fff3b0',st.hhi||'#b10026']):HRAMP[st.hramp]||HRAMP.Heat;
 const TYPEC={GEN:'#9fb3c0',SC:'#7048e8',ST:'#0ca678'};
 const SRCN={TCPD:'TCPD Lok Dhaba',ECI:'Election Commission of India reports',JD:'Janadesh open data',JDW:'Janadesh open data (winner and runner-up)'};
 let FULL={};
@@ -470,7 +473,7 @@ const pname=p=>FULL[p]||p;
 const chip=p=>`<span class="chip" style="--c:${pcol(p)}" title="${esc(pname(p))}">${esc(p)}</span>`;
 
 /* ================= state ================= */
-const MKDEF=()=>({house:'AC',scope:'PB',step:1,sets:{},cats:{},stepNames:{},style:{type:'auto',pal:'Teal',bins:5,method:'quantile',breaks:'',rev:false,nodata:'',stroke:'',sw:.6,labels:'name',lwhich:'all',lsize:1,lbold:true,lcolor:'',lhalo:true,lcase:false,leader:true,glabels:false,gsize:1,dist:false,pcl:false,stl:false,outline:false,linec:'',linew:1.4,dec:'auto',pre:'',suf:'',legend:'',legendShow:true,legendPos:'top',legendCounts:false,legendNo:false,topn:'none',lcol:'',bubble:'',bmax:22,bcol:'#14212a',bop:.55,fit:true,hic:'#f2a900',hiw:2.6,bgc:'',hscale:1,theme:'light',width:760},text:{title:'',desc:'',notes:'',src:'',by:''}});
+const MKDEF=()=>({house:'AC',scope:'PB',step:1,sets:{},cats:{},stepNames:{},style:{type:'auto',pal:'Teal',bins:5,method:'quantile',breaks:'',rev:false,heat:false,hramp:'Heat',hlo:'#fff3b0',hmid:'#fd8d3c',hhi:'#b10026',hmid3:true,hrev:false,hspread:'linear',hclip:0,hmidp:'none',hmidv:'',hblur:0,hbord:true,nodata:'',stroke:'',sw:.6,labels:'name',lwhich:'all',lsize:1,lbold:true,lcolor:'',lhalo:true,lcase:false,leader:true,glabels:false,gsize:1,dist:false,pcl:false,stl:false,outline:false,linec:'',linew:1.4,dec:'auto',pre:'',suf:'',legend:'',legendShow:true,legendPos:'top',legendCounts:false,legendNo:false,topn:'none',lcol:'',bubble:'',bmax:22,bcol:'#14212a',bop:.55,fit:true,hic:'#f2a900',hiw:2.6,bgc:'',hscale:1,theme:'light',width:760},text:{title:'',desc:'',notes:'',src:'',by:''}});
 const DEF=()=>({v:2,app:'results',mk:MKDEF(),notes:{},byel:false,scope:'IN',house:'AC',level:'ac',mode:'winner',year:{},tab:'snap',pc:{},paint:{},lab:{},custom:{},legend:{},
   look:{stroke:'',sw:.7,bg:'',nofill:'',labels:'auto',lsize:1,halo:true,dist:false,pcb:false,zoom:true},
   focus:{on:false,ids:[],hi:'#ffd152',base:'#a8b0b8'},heat:{pal:'Teal',bins:5,rev:false},text:{title:'',sub:'',src:''},data:{},schemes:[]});
@@ -987,7 +990,7 @@ $('#exportBtn').onclick=()=>{if(S.app==='maker'){S.mk.step=4;mkSide();return}dlg
 
 /* ================= blank maps: the map maker ================= */
 let M=null,mkT=d3.zoomIdentity,mkUn=[],mkQ='',mkAQ='',mkPrev=new Map(),mkTimer=0,mkTool='select',mkBrush='#ef4444',mkDrag=null,mkPainting=false,mkLast=null,mkJust=false,mkSel=new Set(),mkFilter='all',mkLQ='',mkRule={k:'all',p:'',n:10},mkFY=null,mkFill=null,mkLastI=null,mkCalc={op:'sub',a:0,b:0},mkMulti=false;
-const mkSec=new Set(['colour','labels','imp']);
+const mkSec=new Set(['heat','colour','labels','imp']);
 const mctx=document.createElement('canvas').getContext('2d'),MFF='Helvetica Neue,Helvetica,Arial,sans-serif',uid=()=>Math.random().toString(36).slice(2,8);
 const mmeasure=(t,size,weight=400)=>{mctx.font=`${weight} ${size}px ${MFF}`;return mctx.measureText(String(t??'')).width};
 function mwrap(str,size,weight,maxW){const out=[];String(str).split('\n').forEach(par=>{let line='';par.split(/\s+/).forEach(w=>{const t=line?line+' '+w:w;if(mmeasure(t,size,weight)>maxW&&line){out.push(line);line=w}else line=t});out.push(line)});return out}
@@ -1044,6 +1047,13 @@ async function mkOpen(intro=true){const mk=S.mk;mkBusy(true);if(innerWidth<820&&
 
 function mkScale(){const st=S.mk.style,D=mset(),raw=[...M.seats.keys()].map(id=>D.vals[id]?.[D.show]).filter(v=>v!=null&&v!=='');if(!raw.length)return null;
   const nums=raw.map(num).filter(isFinite),isNum=nums.length>=raw.length*.7,type=!isNum||st.type==='cat'?'cat':st.type==='smooth'?'smooth':'steps',col=D.cols[D.show]||'Value';
+  if(st.heat&&isNum){const s=nums.slice().sort(d3.ascending),n=s.length,min=s[0],max=s.at(-1);let lo=min,hi=max;if(st.hclip>0&&n>4){lo=d3.quantile(s,st.hclip/100);hi=d3.quantile(s,1-st.hclip/100)}if(!(hi>lo)){lo=min;hi=max}
+    const f=hrampFn(st),ramp=t=>f(st.hrev?1-t:t),spread=st.hspread==='rank'?'rank':st.hspread==='log'&&lo>0?'log':'linear';
+    let c=st.hmidp==='mean'?d3.mean(s):st.hmidp==='median'?d3.median(s):st.hmidp==='zero'?0:st.hmidp==='custom'?num(st.hmidv):NaN;if(spread==='rank'||!(c>lo&&c<hi))c=NaN;
+    const lin=(v,a,b)=>spread==='log'?(Math.log(v)-Math.log(a))/(Math.log(b)-Math.log(a)):(v-a)/(b-a),il=(u,a,b)=>spread==='log'?Math.exp(Math.log(a)+u*(Math.log(b)-Math.log(a))):a+u*(b-a);
+    const pos=v=>{if(spread==='rank')return n>1?clamp((d3.bisectLeft(s,v)+d3.bisectRight(s,v)-1)/2/(n-1),0,1):.5;const x=clamp(v,lo,hi);if(!(hi>lo))return.5;return isFinite(c)?(x<=c?.5*lin(x,lo,c):.5+.5*lin(x,c,hi)):lin(x,lo,hi)};
+    const inv=t=>spread==='rank'?d3.quantile(s,t):isFinite(c)?(t<=.5?il(t*2,lo,c):il((t-.5)*2,c,hi)):il(t,lo,hi);
+    return{type:'heat',isNum,col,min,max,lo,hi,mid:c,spread,clip:spread!=='rank'&&(lo>min||hi<max),ramp,pos,inv,fn:v=>{const q=num(v);return isFinite(q)?ramp(pos(q)):null}}}
   if(type==='cat'){const cnt=d3.rollup(raw.map(String),v=>v.length,d=>d),cats=[...cnt].sort((a,b)=>b[1]-a[1]).slice(0,24).map(d=>d[0]),color=c=>S.mk.cats[col+'|'+c]||(FULL[c]||PARTY[c]?pcol(c):AUTO[cats.indexOf(c)%AUTO.length]);
     return{type,isNum,col,cats,color,count:c=>cnt.get(c)||0,fn:v=>cats.includes(String(v))?color(String(v)):null}}
   const s=nums.slice().sort(d3.ascending),min=s[0],max=s.at(-1),f=HEAT[st.pal]||HEAT.Teal,ramp=t=>f(st.rev?1-t:t);
@@ -1060,7 +1070,11 @@ function mkLegend(g,w,sc,extra,th){const st=S.mk.style;let y=0;const chips=(item
     if(sc.type==='cat')y=chips(sc.cats.map(c=>({c:sc.color(c),l:c,n:sc.count(c)})),y);
     else if(sc.type==='steps'&&nm.some(Boolean)){const e=[sc.min,...sc.br,sc.max];y=chips(sc.cols.map((c,i)=>({c,l:nm[i]||`${mfmt(e[i])} to ${mfmt(e[i+1])}`,n:sc.cnt.get(i)||0})),y)}
     else{const lab=(x,v,a)=>g.append('text').attr('x',x).attr('y',y+23).attr('font-size',11).attr('fill',th.mut).attr('text-anchor',a).text(mfmt(v));
-      if(sc.type==='smooth'){const gw=Math.min(260,w),gr=g.append('linearGradient').attr('id','mkgrad');d3.range(0,1.01,.1).forEach(t=>gr.append('stop').attr('offset',t).attr('stop-color',sc.ramp(t)));g.append('rect').attr('y',y).attr('width',gw).attr('height',10).attr('fill','url(#mkgrad)');lab(0,sc.min,'start');lab(gw,sc.max,'end')}
+      if(sc.type==='heat'){const gw=Math.min(340,w),gr=g.append('linearGradient').attr('id','mkgrad');d3.range(0,1.001,.05).forEach(t=>gr.append('stop').attr('offset',t).attr('stop-color',sc.ramp(t)));
+        g.append('rect').attr('y',y).attr('width',gw).attr('height',12).attr('rx',2).attr('fill','url(#mkgrad)');
+        (gw>=250?[0,.25,.5,.75,1]:[0,.5,1]).forEach(t=>{g.append('line').attr('x1',clamp(t*gw,.5,gw-.5)).attr('x2',clamp(t*gw,.5,gw-.5)).attr('y1',y+12).attr('y2',y+16).attr('stroke',th.mut);
+          g.append('text').attr('x',t*gw).attr('y',y+27).attr('font-size',11).attr('fill',th.mut).attr('text-anchor',t===0?'start':t===1?'end':'middle').text((sc.clip&&t===0?'≤ ':sc.clip&&t===1?'≥ ':'')+mfmt(+(+sc.inv(t)).toPrecision(4)))});y+=5}
+      else if(sc.type==='smooth'){const gw=Math.min(260,w),gr=g.append('linearGradient').attr('id','mkgrad');d3.range(0,1.01,.1).forEach(t=>gr.append('stop').attr('offset',t).attr('stop-color',sc.ramp(t)));g.append('rect').attr('y',y).attr('width',gw).attr('height',10).attr('fill','url(#mkgrad)');lab(0,sc.min,'start');lab(gw,sc.max,'end')}
       else{const n=sc.cols.length,cw=Math.min(66,w/n);sc.cols.forEach((c,i)=>{g.append('rect').attr('x',i*cw).attr('y',y).attr('width',cw-1).attr('height',10).attr('fill',c);if(st.legendCounts)g.append('text').attr('x',i*cw+cw/2).attr('y',y-3).attr('font-size',9.5).attr('fill',th.mut).attr('text-anchor','middle').text(sc.cnt.get(i)||0)});lab(0,sc.min,'start');sc.br.forEach((b,i)=>lab((i+1)*cw,b,'middle'));lab(n*cw,sc.max,'end')}
       y+=28}}
   if(extra.length)y=chips(extra,y+(sc?4:0));return y}
@@ -1079,15 +1093,20 @@ function mkDraw(intro){if(!M)return;const st=S.mk.style,tx=S.mk.text,th=MKT(),W=
   defs.append('clipPath').attr('id','mkclip').append('rect').attr('width',pw).attr('height',ph);
   defs.append('pattern').attr('id','mkhatch').attr('width',6).attr('height',6).attr('patternUnits','userSpaceOnUse').attr('patternTransform','rotate(45)').html(`<rect width="6" height="6" fill="${th.land}"/><line x1="0" y1="0" x2="0" y2="6" stroke="${th.hat}" stroke-width="2"/>`);
   const g=svg.append('g').attr('transform',`translate(${P},${y})`).attr('clip-path','url(#mkclip)');g.append('rect').attr('width',pw).attr('height',ph).attr('fill',th.bg);
+  const heatOn=sc?.type==='heat',blur=heatOn?+st.hblur||0:0,noB=heatOn&&!st.hbord,gfc=g.append('g'),gff=gfc.append('g'),gzf=gff.append('g').attr('transform',mkT);M.landClip=null;
+  if(blur){defs.append('filter').attr('id','mkblur').attr('x','-10%').attr('y','-10%').attr('width','120%').attr('height','120%').append('feGaussianBlur').attr('stdDeviation',blur);gff.attr('filter','url(#mkblur)');
+    M.land??=fixGeom({type:'Feature',properties:{},geometry:topojson.merge(M.topo,M.sub.geometries)});M.landClip=defs.append('clipPath').attr('id','mkland').append('path').attr('d',path(M.land)).attr('transform',mkT);gfc.attr('clip-path','url(#mkland)')}
   const gz=g.append('g').attr('transform',mkT),many=M.feats.length>700,cx=pw/2,cy=ph/2,stroke=st.stroke||th.line;
   M.feats.forEach(x=>{const d=path(x.f);if(!d){x.el=null;return}x.c=path.centroid(x.f);const b=path.bounds(x.f);x.b=b;x.bw=b[1][0]-b[0][0];x.bh=b[1][1]-b[0][1];
-    const el=gz.append('path').attr('d',d).attr('stroke',stroke).attr('stroke-width',st.sw).attr('stroke-linejoin','round').attr('vector-effect','non-scaling-stroke');x.el=el.node();
+    const el=(x.void?gz:gzf).append('path').attr('d',d).attr('stroke',stroke).attr('stroke-width',st.sw).attr('stroke-linejoin','round').attr('vector-effect','non-scaling-stroke');x.el=el.node();
     if(x.void){el.attr('fill','url(#mkhatch)').attr('pointer-events','none');return}
     const r=M.seats.get(x.id),v=D.vals[x.id]?.[D.show],has=v!=null&&v!=='',pc=D.paint[x.id];x.fill=pc||(sc&&has?sc.fn(v):null)||st.nodata||th.land;const prev=mkPrev.get(x.id);
     el.attr('fill',intro||!prev?x.fill:prev).attr('class','mseat').attr('data-id',x.id).attr('data-tip',`${r.name}\n${M.kind==='DIST'||M.kind==='STATES'?(r.n+(M.kind==='DIST'?' assembly seats':' Lok Sabha seats')):(M.kind==='PC'?'PC ':'AC ')+r.no+' · '+(r.dist||r.st||'')}\n`+[...D.cols.map((c,i)=>{const q=D.vals[x.id]?.[i];return q!=null&&q!==''?`${c}: ${isFinite(num(q))?mfmt(q):q}`:null}),pc&&D.pnames[pc]].filter(Boolean).join('\n'));
+    if(blur)el.attr('stroke',x.fill).attr('stroke-width',blur*2.2);else if(noB)el.attr('stroke',x.fill);
     if(spotOn&&!D.spot[x.id])el.attr('fill-opacity',.16);
     if(intro)el.classed(many?'fadein':'pop',true).style('--d',Math.round(Math.hypot(x.c[0]-cx,x.c[1]-cy)*(many?.9:1.5))+'ms')});
   if(!intro)requestAnimationFrame(()=>M.feats.forEach(x=>{if(x.el&&!x.void)x.el.setAttribute('fill',x.fill)}));
+  if(blur&&st.hbord)gz.append('path').attr('d',path(topojson.mesh(M.topo,M.sub))).attr('fill','none').attr('stroke',stroke).attr('stroke-opacity',.55).attr('stroke-width',st.sw).attr('stroke-linejoin','round').attr('vector-effect','non-scaling-stroke').attr('pointer-events','none');
   M.feats.forEach(x=>{if(x.id)mkPrev.set(x.id,x.fill)});
   const mesh=(fn,wd,col,dash)=>gz.append('path').attr('d',path(topojson.mesh(M.topo,M.sub,fn))).attr('fill','none').attr('stroke',col).attr('stroke-width',wd).attr('stroke-linejoin','round').attr('vector-effect','non-scaling-stroke').attr('pointer-events','none').attr('stroke-dasharray',dash||null);
   const sk=(g,f)=>{const s=M.seats.get(M.gidOf(g));return s?f(s):'~'+M.gidOf(g)},lc=st.linec||th.fg;
@@ -1099,7 +1118,7 @@ function mkDraw(intro){if(!M)return;const st=S.mk.style,tx=S.mk.text,th=MKT(),W=
   M.gl=null;if(M.groupOf){const by=d3.group(M.feats.filter(x=>x.id),x=>M.groupOf(M.seats.get(x.id))||'');M.gl=[...by].filter(d=>d[0]).map(([nm,xs])=>({nm,c:path.centroid({type:'FeatureCollection',features:xs.map(x=>x.f)}),w:d3.max(xs,x=>path.bounds(x.f)[1][0])-d3.min(xs,x=>path.bounds(x.f)[0][0])}))}
   const gs=gz.append('g').attr('class','ui'),gb=g.append('g'),gl=g.append('g'),ga=g.append('g');M.ctx={g,gz,gs,gb,gl,ga,pw,ph,path,proj};mkSelDraw();mkLabels();mkAnn();
   const zoom=d3.zoom().scaleExtent([1,60]).translateExtent([[-pw*.3,-ph*.3],[pw*1.3,ph*1.3]]).filter(e=>e.type==='wheel'||(mkTool==='select'&&!e.button&&!e.shiftKey&&!e.target.closest?.('.mlbl,.mann')))
-    .on('zoom',e=>{if(M.sync)return;mkT=e.transform;gz.attr('transform',mkT);cancelAnimationFrame(M.raf);M.raf=requestAnimationFrame(()=>{mkLabels();mkAnn()})});
+    .on('zoom',e=>{if(M.sync)return;mkT=e.transform;gz.attr('transform',mkT);gzf.attr('transform',mkT);M.landClip?.attr('transform',mkT);cancelAnimationFrame(M.raf);M.raf=requestAnimationFrame(()=>{mkLabels();mkAnn()})});
   M.zoom=zoom;M.sync=true;g.call(zoom).on('dblclick.zoom',null);g.call(zoom.transform,mkT);M.sync=false;
   y+=ph+12;if(st.legendPos==='bottom')legend();y+=mkRanked(svg,P,y,W-2*P,th,D,sc);txt(tx.notes,12,400,th.mut,'notes',1.4);txt([tx.src&&'Source: '+tx.src,tx.by&&'Map: '+tx.by].filter(Boolean).join('  ·  '),11,400,th.mut,tx.src?'src':'by',1.4,'Source: click to add where the numbers came from');
   y+=P-8;svg.attr('width',W).attr('height',y).attr('viewBox',`0 0 ${W} ${y}`);bg.attr('width',W).attr('height',y);mkDots()}
@@ -1112,7 +1131,7 @@ function mkLabels(){const c=M?.ctx;if(!c)return;c.gl.selectAll('*').remove();c.g
     if(!forced){if(st.lwhich==='pick')return;if(st.lwhich==='data'&&!has&&!D.paint[x.id])return}
     const nm=st.lcase?r.name.toUpperCase():r.name,val=has?(isFinite(num(v))?mfmt(v):String(v)):null;
     const lines=D.custom[x.id]?String(D.custom[x.id]).split('\n'):({name:[nm],value:[val||(forced?nm:null)],both:[nm,val],no:[String(r.no)],noname:[r.no+'  '+nm],rank:[rank?.get(x.id)?'#'+rank.get(x.id):(forced?nm:null)]}[mode]||[nm]).filter(Boolean);if(!lines.length)return;
-    const tw=d3.max(lines,l=>mmeasure(l,fs,wt)),fits=x.bw*k>=tw+4&&x.bh*k>=lines.length*fs*1.2;if(!forced&&st.lwhich==='fit'&&!fits)return;
+    const tw=d3.max(lines,l=>mmeasure(l,fs,wt)),fits=x.bw*k>=tw+4&&x.bh*k>=lines.length*fs*1.2;if(!forced&&(st.lwhich==='fit'||(st.lwhich==='all'&&M.seats.size>700))&&!fits)return;  // on the all-India map 'every seat' would bury the map, so names appear as you zoom in
     const base=mkT.apply(x.c),p=o?mkT.apply([x.c[0]+o[0]*pw,x.c[1]+o[1]*pw]):base;if(p[0]<-20||p[0]>pw+20||p[1]<-10||p[1]>c.ph+10)return;
     const away=o&&Math.hypot(p[0]-base[0],p[1]-base[1])>Math.max(9,Math.min(x.bw,x.bh)*k*.45),inside=!away&&fits,dark=lum(x.fill||'#fff')<.56,fill=st.lcolor||(inside?(dark?'#ffffff':'#14212a'):th.fg),halo=st.lhalo?(inside?(lum(fill)>.6?'rgba(0,0,0,.4)':'rgba(255,255,255,.75)'):th.bg):null;
     if(away&&st.leader){const d=Math.hypot(p[0]-base[0],p[1]-base[1]),e=Math.min(d-2,lines.length*fs*.7+3),q=[p[0]+(base[0]-p[0])*e/d,p[1]+(base[1]-p[1])*e/d];c.gl.append('line').attr('x1',q[0]).attr('y1',q[1]).attr('x2',base[0]).attr('y2',base[1]).attr('stroke',th.fg).attr('stroke-width',.9).attr('pointer-events','none');c.gl.append('circle').attr('cx',base[0]).attr('cy',base[1]).attr('r',2).attr('fill',th.fg).attr('pointer-events','none')}
@@ -1174,6 +1193,22 @@ const mk2=(D,filled)=>{const facts=mkFactList(),ys=M.years||[],co=(id,v)=>`<sele
   ${acc('stats','What the numbers say',M.sc?esc(M.sc.col):'no data yet',mkStats(D))}
   ${acc('table','Full table','every column side by side',`<div class="row"><input type="search" id="mk-q" placeholder="Find a ${unit()} in the table" value="${esc(mkQ)}" aria-label="Find in the table" style="flex:1;min-width:120px;background:var(--raise);border:1px solid var(--line);border-radius:8px;padding:7px 10px"><button class="btn sm" data-act="clearvals" ${Object.keys(D.vals).length?'':'disabled'}>Clear all values</button></div><div id="mkgridwrap">${mkGrid()}</div>`)}`};
 const swatches=()=>`<div class="swgrid">${QUICK.map(c=>`<button class="sw" style="background:${c}" data-brush="${c}" aria-pressed="${mkBrush===c}" aria-label="Brush ${c}"></button>`).join('')}<input type="color" class="cin" id="mk-brush" value="${d3.color(mkBrush).formatHex()}" aria-label="Any colour" style="width:24px;height:24px"></div>`;
+const mkNumCol=(D,i)=>{let n=0,k=0;for(const id of M.seats.keys()){const v=D.vals[id]?.[i];if(v!=null&&v!==''){k++;if(isFinite(num(v)))n++}}return k>0&&n>=k*.7};
+function mkHeat(on){const st=S.mk.style,D=mset();st.heat=on;if(!on)return;S.mk.step=3;mkSec.add('heat');
+  if(!mkNumCol(D,D.show)){const j=D.cols.findIndex((c,i)=>mkNumCol(D,i));if(j>=0){D.show=j;st.legend=''}else toast(`A heatmap needs a number for each ${unit()}. Type values in the list, bring in a file, or pick a ready-made number in the Heatmap section.`)}}
+const mkHeatHTML=(D)=>{const sc=M.sc,st=S.mk.style,on=sc?.type==='heat',cols=D.cols.map((c,i)=>[c,i]).filter(([c,i])=>mkNumCol(D,i)),HF=['Turnout %','Margin %','Winner vote share %','Margin in votes','Winner votes','Electors'],facts=mkFactList().map((f,i)=>[f[0],i]).filter(f=>HF.includes(f[0]));
+  const grad=p=>`linear-gradient(90deg,${d3.range(0,1.01,.125).map(t=>(p==='Custom'?hrampFn({...st,hramp:'Custom'}):HRAMP[p])(st.hrev?1-t:t)).join(',')})`,cin=(l,k)=>`<label class="f"><span>${l}</span><input type="color" data-k="${k}" id="${fid(k)}" value="${esc(get(k))}"></label>`;
+  return`<div class="seg" role="group" aria-label="Heatmap"><button data-heat="1" aria-pressed="${!!st.heat}">On</button><button data-heat="0" aria-pressed="${!st.heat}">Off</button></div>
+   ${st.heat&&!on?`<div class="note">The heatmap is on, but ${sc?'the column on the map holds words, not numbers':'there are no numbers on the map yet'}. ${cols.length?'Choose a number below.':`Type values in the list on the right, bring in a file in step 2${facts.length?', or use a ready-made number below':''}.`}</div>`:''}
+   ${cols.length>1||(cols.length&&!on)?`<label class="f"><span>Number to heat by</span><select id="mk-heatcol">${on?'':'<option value="">Choose…</option>'}${cols.map(([c,i])=>`<option value="${i}" ${on&&D.show===i?'selected':''}>${esc(c)}</option>`).join('')}</select></label>`:''}
+   ${facts.length?`<p style="margin:2px 0 0">Ready-made numbers${M.years.length?' from '+(mkFY||M.years[0]):' from the last election'}, one click each:</p><div class="row">${facts.map(([n,i])=>`<button class="btn sm" data-heatfact="${i}">${esc(n)}</button>`).join('')}</div>`:''}
+   <p style="margin:6px 0 0">Colours, low to high</p><div class="pals">${Object.keys(HRAMP).map(p=>`<button title="${p==='Custom'?'My own colours':p}" aria-label="${p==='Custom'?'My own colours':p+' colours'}" data-hramp="${p}" aria-pressed="${st.hramp===p}" style="background:${grad(p)}">${p==='Custom'?'<span style="font:700 10.5px var(--sans,inherit);color:#fff;text-shadow:0 0 3px #000,0 0 2px #000">My own</span>':''}</button>`).join('')}</div>
+   ${st.hramp==='Custom'?cin('Low colour','mk.style.hlo')+(st.hmid3?cin('Middle colour','mk.style.hmid'):'')+cin('High colour','mk.style.hhi')+F.chk('Use a middle colour','mk.style.hmid3'):''}
+   ${F.chk('Flip the colours','mk.style.hrev')}
+   ${F.sel('Spread the colours','mk.style.hspread',[['linear','By value: true distances'],['rank','By rank: evens out a few extreme '+unit()+'s'],['log','Log scale: for very uneven numbers']])}
+   ${st.hspread==='rank'?'':F.range('Ignore extremes: % cut from each end','mk.style.hclip',0,10,1)+F.sel('Pin the middle colour to','mk.style.hmidp',[['none','Nothing: run straight from low to high'],['mean','The average'],['median','The middle '+unit()],['zero','Zero'],['custom','A number I choose']])+(st.hmidp==='custom'?F.text('Middle value','mk.style.hmidv','e.g. 50'):'')}
+   ${F.range('Blend the edges into a smooth surface','mk.style.hblur',0,14,1)}${F.chk('Show '+unit()+' borders','mk.style.hbord')}
+   <p>A heatmap colours every ${unit()} by one number, pale to strong. Colour you paint by hand still sits on top.</p>`};
 const mk3=(D)=>{const sc=M.sc,st=S.mk.style,painted=mkPainted(D),k=M.kind,nat=mkNat();
   const colour=sc?`${sc.isNum?`<div class="seg" role="group" aria-label="Colour style">${[['steps','Steps'],['smooth','Smooth'],['cat','Categories']].map(([v,t])=>`<button data-type="${v}" aria-pressed="${sc.type===v}">${t}</button>`).join('')}</div>`:'<p>This column holds text, so each value gets its own colour.</p>'}
     ${sc.type==='cat'?`<div class="group">${sc.cats.map(c=>`<label class="pcrow"><input type="color" class="cin" data-cat="${esc(sc.col+'|'+c)}" value="${d3.color(sc.color(c)).formatHex()}"><span>${esc(c)}</span><small>${sc.count(c)}</small></label>`).join('')}</div>`:
@@ -1181,7 +1216,8 @@ const mk3=(D)=>{const sc=M.sc,st=S.mk.style,painted=mkPainted(D),k=M.kind,nat=mk
       ${sc.type==='steps'?F.range('How many steps','mk.style.bins',2,9,1)+F.sel('Split the values','mk.style.method',[['quantile','Same number in each step'],['equal','Equal-sized ranges'],['custom','My own break points']])+(st.method==='custom'?F.text('Break points','mk.style.breaks','e.g. 50, 60, 70, 80'):''):''}${F.chk('Flip the colours','mk.style.rev')}${sc.type==='steps'?`<details class="sub"><summary>Name the steps, for example Safe, Lean, Marginal</summary><div class="group" style="margin-top:8px">${sc.cols.map((c,i)=>{const e=[sc.min,...sc.br,sc.max];return`<label class="pcrow"><i class="sw" style="background:${c};display:block;width:24px;height:24px"></i><input type="text" data-stepname="${i}" value="${esc(S.mk.stepNames?.[sc.col]?.[i]||'')}" placeholder="${esc(mfmt(e[i]))} to ${esc(mfmt(e[i+1]))}" style="background:var(--raise);border:1px solid var(--line);border-radius:7px;padding:5px 8px;min-width:0"><small>${sc.cnt.get(i)||0}</small></label>`}).join('')}</div></details>`:''}`}
     ${F.sel('Decimals','mk.style.dec',[['auto','Automatic'],['0','0'],['1','1'],['2','2']])}${F.text('Before the number','mk.style.pre','₹')}${F.text('After the number','mk.style.suf','%')}`:`<p>No values yet. Add data in step 2, or paint the map by hand below.</p>`;
   return`<h2>Design</h2>${D.cols.length>1?`<label class="bigf"><span>Column on the map</span><select id="mk-show">${D.cols.map((c,i)=>`<option value="${i}" ${D.show===i?'selected':''}>${esc(c)}</option>`).join('')}</select></label>`:''}
-  ${acc('colour','Colours from data',sc?esc(sc.col):'no data yet',colour+F.color(`Empty ${unit()}s`,'mk.style.nodata','#e3e8eb'))}
+  ${acc('heat','Heatmap',st.heat?(sc?.type==='heat'?'on · '+esc(sc.col):'on, waiting for numbers'):'off',mkHeatHTML(D))}
+  ${acc('colour','Colours from data',sc?.type==='heat'?'heatmap is on':sc?esc(sc.col):'no data yet',(sc?.type==='heat'?'<div class="note">The heatmap is on, so its colours come from the Heatmap section above. Picking a style here turns the heatmap off.</div>':'')+colour+F.color(`Empty ${unit()}s`,'mk.style.nodata','#e3e8eb'))}
   ${acc('paint','Paint by hand',painted.length?painted.length+' colours used':'pick a colour, click the map',`<p>Choose a colour, then click or drag across the map. Painted ${unit()}s override the data colours.</p>${swatches()}<div class="row"><button class="btn sm ${mkTool==='paint'?'pri':''}" data-tool="paint">Paint tool</button><button class="btn sm ${mkTool==='erase'?'pri':''}" data-tool="erase">Eraser</button><button class="btn sm" data-act="paintall">Paint all</button><button class="btn sm" data-act="clearpaint" ${painted.length?'':'disabled'}>Clear paint</button></div>
     ${painted.map(p=>`<label class="pcrow"><i class="sw" style="background:${p.c};display:block;width:24px;height:24px"></i><input type="text" data-pname="${p.c}" value="${esc(D.pnames[p.c]||'')}" placeholder="Name this colour for the legend" style="background:var(--raise);border:1px solid var(--line);border-radius:7px;padding:5px 8px;min-width:0"><small>${p.n}</small></label>`).join('')}`)}
   ${acc('labels','Labels',{none:'off',name:'names',value:'values',both:'names and values',no:'numbers',noname:'number and name',rank:'ranks'}[st.labels],`${F.sel('Show','mk.style.labels',[['none','No labels'],['name',Unit()+' names'],['value','Values'],['both','Names and values'],['no','Numbers'],['noname','Number and name'],['rank','Rank, 1 is highest']])}
@@ -1209,6 +1245,7 @@ function mkBar(){const st=S.mk.style,TL=[['select','Select'],['box','Box'],['pai
   $('#mkbar').innerHTML=`<div class="seg" role="group" aria-label="Map tools">${TL.map(([v,t])=>`<button data-tool="${v}" aria-pressed="${mkTool===v}">${t}</button>`).join('')}</div>${mkTool==='paint'?`<div class="row" style="gap:3px">${QUICK.slice(0,12).map(c=>`<button class="sw" style="background:${c}" data-brush="${c}" aria-pressed="${mkBrush===c}" aria-label="Brush ${c}"></button>`).join('')}</div>`:''}
    <div class="seg" role="group" aria-label="Sheet width">${[['fit','Fit'],[380,'Phone'],[600,'Tablet'],[760,'Desktop'],[1000,'Wide']].map(([w,t])=>`<button data-w="${w}" aria-pressed="${w==='fit'?!!st.fit:!st.fit&&st.width===w}">${t}</button>`).join('')}</div><div class="seg" role="group" aria-label="Sheet colour">${[['light','Light'],['dark','Dark']].map(([v,t])=>`<button data-th="${v}" aria-pressed="${st.theme===v}">${t}</button>`).join('')}</div><button class="btn sm" data-act="resetview">Reset zoom</button>
    <div class="mk-base" role="group" aria-label="Basics for every map"><b>Basics</b>
+    <label title="Colour every ${unit()} by its number, pale to strong">Heatmap<span class="seg"><button data-heat="1" aria-pressed="${!!st.heat}">On</button><button data-heat="0" aria-pressed="${!st.heat}">Off</button></span></label>
     <label>Labels<span class="seg">${[['none','Off'],['name','Name'],['value','Value'],['both','Name + value']].map(([v,t])=>`<button data-lb="${v}" aria-pressed="${st.labels===v}">${t}</button>`).join('')}</span></label>
     <label>Show on<span class="seg">${[['all','Every '+unit()],['fit','Where it fits'],['pick','Selected only']].map(([v,t])=>`<button data-lw="${v}" aria-pressed="${st.lwhich===v}">${t}</button>`).join('')}</span></label>
     <label>Map colour<input type="color" data-bk="nodata" value="${st.nodata||MKT().land}" aria-label="Colour of empty ${unit()}s"></label>
@@ -1302,7 +1339,8 @@ sheetEl.addEventListener('pointerleave',()=>tipEl.style.display='none');
 $('#mksteps').addEventListener('click',e=>{const b=e.target.closest('[data-step]');if(b){S.mk.step=+b.dataset.step;mkSide()}});
 $('#mkfoot').addEventListener('click',e=>{const b=e.target.closest('[data-step]');if(b&&!b.disabled){S.mk.step=+b.dataset.step;mkSide()}});
 $('#mkbar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.tool)return mkSetTool(b.dataset.tool);if(b.dataset.brush){mkBrush=b.dataset.brush;mkBar();if(S.mk.step===3)mkSide();return}
-  if(b.dataset.lb)S.mk.style.labels=b.dataset.lb;
+  if(b.dataset.heat!=null)mkHeat(b.dataset.heat==='1');
+  else if(b.dataset.lb)S.mk.style.labels=b.dataset.lb;
   else if(b.dataset.lw){S.mk.style.lwhich=b.dataset.lw;if(S.mk.style.labels==='none')S.mk.style.labels='name';if(b.dataset.lw==='pick'){const D=mset();if(mkSel.size){D.pick={};mkSel.forEach(id=>{D.pick[id]=1;delete D.hide[id]})}else if(!Object.keys(D.pick).length)toast('Select some '+unit()+'s first, then press Selected only.')}}
   else if(b.dataset.act==='resetlook'){S.mk.style=MKDEF().style;toast('Standard look restored. Undo brings the old one back.')}
   else if(b.dataset.act==='resetmap'){delete S.mk.sets[mkKey()];S.mk.style=MKDEF().style;S.mk.text=MKDEF().text;mkSel.clear();mkT=d3.zoomIdentity;mkPrev=new Map();commit();mkRender(false);toast('This map is back to blank. Undo brings your work back.');return}
@@ -1320,9 +1358,11 @@ mkb.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(k==='mk.style
 mkb.addEventListener('change',e=>{const t=e.target;if(t.closest('.mkgrid')||t.id==='mk-q'||t.id==='mk-aq'||t.dataset.stepname!=null&&(commit(),1))return;
   if(t.id==='mk-fy'){mkFY=+t.value;return}if(t.id==='mk-cop'){mkCalc.op=t.value;mkSide();return}if(t.id==='mk-ca'){mkCalc.a=+t.value;return}if(t.id==='mk-cb'){mkCalc.b=+t.value;return}
   if(t.id==='mk-show'){mset().show=+t.value;S.mk.style.type='auto';S.mk.style.legend=''}
+  if(t.id==='mk-heatcol'){if(t.value==='')return;mset().show=+t.value;S.mk.style.heat=true;S.mk.style.legend=''}
   if(t.id==='mk-brush'){mkBar();mkSide();return}
   if(t.dataset.k==='mk.style.width')mkPrev=new Map();commit();mkDraw(false);if(t.tagName==='SELECT'||t.type==='checkbox'||t.type==='color'||t.dataset.k==='mk.style.width'){mkSide();mkBar();mkListAll()}});
-mkb.addEventListener('click',async e=>{const t=e.target.closest('[data-house],[data-area],[data-many],[data-act],[data-type],[data-pal],[data-show],[data-delcol],[data-fix],[data-mx],[data-clear],[data-tool],[data-brush],[data-anndel],[data-fact],[data-selid],[data-selgrp],[data-selcat]');if(!t||t.disabled)return;const D=mset(),a=t.dataset.act;
+mkb.addEventListener('click',async e=>{const t=e.target.closest('[data-heat],[data-hramp],[data-heatfact],[data-house],[data-area],[data-many],[data-act],[data-type],[data-pal],[data-show],[data-delcol],[data-fix],[data-mx],[data-clear],[data-tool],[data-brush],[data-anndel],[data-fact],[data-selid],[data-selgrp],[data-selcat]');if(!t||t.disabled)return;const D=mset(),a=t.dataset.act;
+  if(t.dataset.heatfact!=null){S.mk.style.heat=true;mkSec.add('heat');return mkAddFact(+t.dataset.heatfact)}
   if(t.dataset.fact!=null)return mkAddFact(+t.dataset.fact);if(a==='calc')return mkAddCalc();
   if(t.dataset.selid){mkSel=new Set([t.dataset.selid]);return mkSelChanged(t.dataset.selid)}
   if(t.dataset.selgrp!=null||t.dataset.selcat!=null){const g=t.dataset.selgrp,c=t.dataset.selcat,gf=!mkNat()&&M.kind==='ST'?(r=>r.dist||'Unknown'):(r=>r.st);mkSel=new Set([...M.seats.values()].filter(r=>g!=null?gf(r)===g:String(D.vals[r.id]?.[D.show]??'')===c).map(r=>r.id));mkSelChanged();return toast(`${mkSel.size} ${unit()}s selected.`)}
@@ -1334,8 +1374,10 @@ mkb.addEventListener('click',async e=>{const t=e.target.closest('[data-house],[d
   if(t.dataset.mx)return mkExport(t.dataset.mx);if(t.dataset.tool)return mkSetTool(mkTool===t.dataset.tool?'select':t.dataset.tool);
   if(t.dataset.brush){mkBrush=t.dataset.brush;if(mkTool!=='paint')mkTool='paint';mkBar();mkSide();return}
   if(a==='pick')return pickFile('data');if(a==='paste')return pasteDialog();if(a==='template')return save(mkName()+'-template.csv',mkCSV(true));
-  if(t.dataset.type)S.mk.style.type=t.dataset.type;
-  else if(t.dataset.pal)S.mk.style.pal=t.dataset.pal;
+  if(t.dataset.heat!=null)mkHeat(t.dataset.heat==='1');
+  else if(t.dataset.hramp){S.mk.style.hramp=t.dataset.hramp;S.mk.style.heat=true}
+  else if(t.dataset.type){S.mk.style.type=t.dataset.type;S.mk.style.heat=false}
+  else if(t.dataset.pal){S.mk.style.pal=t.dataset.pal;S.mk.style.heat=false}
   else if(t.dataset.clear)set(t.dataset.clear,'');
   else if(t.dataset.anndel)D.ann=D.ann.filter(q=>q.id!==t.dataset.anndel);
   else if(t.dataset.show!=null){D.show=+t.dataset.show;S.mk.style.type='auto';S.mk.style.legend=''}
