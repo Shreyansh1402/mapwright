@@ -9,7 +9,7 @@
 <style>
 /* Layout idea: an election desk. Seat list on the left, the map in the middle on a quiet sheet, one working column on the right with Snapshot, Customize, Data and Analysis. Peacock teal for the chrome, gold for whatever is selected, so neither reads as a party colour. */
 :root{--bg:#e9f0f2;--panel:#f8fbfb;--raise:#ffffff;--sheet:#ffffff;--ink:#0b1c2b;--muted:#566878;--line:#d2dde2;--accent:#0a7d8c;--accent-2:#0fb5a6;--accent-ink:#ffffff;--gold:#f2a900;--dot:#c3d0d6;--shadow:0 12px 32px -18px rgba(8,40,52,.5);
-  --display:"Bricolage Grotesque","Trebuchet MS",sans-serif;--body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+  --display:"Bricolage Grotesque","Trebuchet MS",sans-serif;--mono:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;--body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#06111a;--panel:#0b1a26;--raise:#112434;--sheet:#0a1722;--ink:#e6eff4;--muted:#8da2b1;--line:#1f3445;--accent:#2fd3c6;--accent-2:#5ee4d2;--accent-ink:#04211f;--gold:#ffc83d;--dot:#16293a;--shadow:0 14px 34px -16px rgba(0,0,0,.8);color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#06111a;--panel:#0b1a26;--raise:#112434;--sheet:#0a1722;--ink:#e6eff4;--muted:#8da2b1;--line:#1f3445;--accent:#2fd3c6;--accent-2:#5ee4d2;--accent-ink:#04211f;--gold:#ffc83d;--dot:#16293a;--shadow:0 14px 34px -16px rgba(0,0,0,.8);color-scheme:dark}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -340,6 +340,34 @@ dialog.dlg::backdrop{background:rgba(4,14,20,.55);backdrop-filter:blur(2px)}
 .mk-reset{margin-left:auto;display:flex;gap:6px}.mk-reset .warn{border-color:#e5484d;color:#e5484d}
 
 /* one-page profile dialog */
+dialog.dlg.wide{width:min(1010px,97vw);max-height:93vh;padding:0;overflow:hidden}
+.impw{display:flex;flex-direction:column;max-height:93vh}
+.imphd{padding:15px 20px 10px;border-bottom:1px solid var(--line)}.imphd h2{margin:0}.imphd p{margin:3px 0 0;color:var(--muted);font-size:13px}
+.impbody{overflow:auto;padding:2px 20px 12px;flex:1}
+.impft{display:flex;gap:8px;align-items:center;justify-content:flex-end;padding:11px 20px;border-top:1px solid var(--line);background:var(--raise);flex-wrap:wrap}
+.impft .st{margin-right:auto;font-size:13px;color:var(--muted)}
+.impsec{padding:12px 0;border-bottom:1px dashed var(--line)}.impsec:last-child{border-bottom:0}
+.impsec h3{margin:0 0 8px;font:700 14px var(--display);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.impsec h3 i{font-style:normal;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font:700 11px var(--body)}
+.impsec h3 small{font:400 12.5px var(--body);color:var(--muted)}
+.impgrid,.impchk,.impf{display:flex;flex-wrap:wrap;gap:7px 16px;align-items:center}.impf{gap:6px;margin-bottom:6px}
+.impgrid label,.impchk label,.impf label{display:flex;gap:6px;align-items:center;font-size:13px}
+.impw select,.impw input[type=text],.impw input[type=number]{background:var(--raise);border:1px solid var(--line);border-radius:8px;padding:5px 8px;color:var(--ink);font:inherit;font-size:13px;max-width:260px}
+.impw input[type=number]{width:68px}
+.impstat{margin:9px 0 0;font-size:13px;padding:7px 10px;border-radius:9px;background:var(--raise);border:1px solid var(--line)}
+.impstat.ok{border-color:#2f9e44}.impstat.bad{border-color:#e5484d}
+.impun{margin:7px 0 0;font-size:12.5px;color:var(--muted)}.impun a{color:var(--accent);cursor:pointer;text-decoration:underline}
+.impcols td,.impcols th{padding:4px 8px;vertical-align:middle;text-align:left}.impcols .n{text-align:right}
+.impcols .smp{color:var(--muted);font-size:12px;max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.impcols tr.off td{opacity:.55}.impcols input[type=text]{width:150px}
+.mxg{display:grid;grid-template-columns:minmax(250px,330px) minmax(0,1fr);gap:20px;padding-top:14px}
+@media (max-width:760px){.mxg{grid-template-columns:1fr}}
+.mxf{display:grid;gap:5px;margin-bottom:13px;font-size:13px}.mxf>span:first-child{font-weight:600}
+.impw .mxf input[type=text],.impw .mxf select{width:100%;max-width:none}
+.mxr{display:flex;gap:7px;align-items:center;font-size:13px}.mxf small{color:var(--muted)}
+.mxp{display:grid;gap:7px;align-content:start}.mxp small{color:var(--muted);text-align:center}
+.mxprev{border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:10px;display:grid;place-items:center;min-height:200px}
+.mxprev img{max-width:100%;max-height:58vh;display:block;box-shadow:0 2px 12px -4px rgba(0,0,0,.45)}
 dialog.dlg.big{width:min(1000px,97vw);max-height:94vh;padding:0;background:#eef2f4;overflow:auto}
 .opbar{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line);color:var(--ink);font:700 15px var(--display)}
 .opwrap{padding:16px}
@@ -473,7 +501,7 @@ const pname=p=>FULL[p]||p;
 const chip=p=>`<span class="chip" style="--c:${pcol(p)}" title="${esc(pname(p))}">${esc(p)}</span>`;
 
 /* ================= state ================= */
-const MKDEF=()=>({house:'AC',scope:'PB',step:1,sets:{},cats:{},stepNames:{},style:{type:'auto',pal:'Teal',bins:5,method:'quantile',breaks:'',rev:false,heat:false,hramp:'Heat',hlo:'#fff3b0',hmid:'#fd8d3c',hhi:'#b10026',hmid3:true,hrev:false,hspread:'linear',hclip:0,hmidp:'none',hmidv:'',hblur:0,hbord:true,nodata:'',stroke:'',sw:.6,labels:'name',lwhich:'all',lsize:1,lbold:true,lcolor:'',lhalo:true,lcase:false,leader:true,glabels:false,gsize:1,dist:false,pcl:false,stl:false,outline:false,linec:'',linew:1.4,dec:'auto',pre:'',suf:'',legend:'',legendShow:true,legendPos:'top',legendCounts:false,legendNo:false,topn:'none',lcol:'',bubble:'',bmax:22,bcol:'#14212a',bop:.55,fit:true,hic:'#f2a900',hiw:2.6,bgc:'',hscale:1,theme:'light',width:760},text:{title:'',desc:'',notes:'',src:'',by:''}});
+const MKDEF=()=>({house:'AC',scope:'PB',step:1,sets:{},cats:{},stepNames:{},style:{type:'auto',pal:'Teal',bins:5,method:'quantile',breaks:'',rev:false,heat:false,hramp:'Heat',hlo:'#fff3b0',hmid:'#fd8d3c',hhi:'#b10026',hmid3:true,hrev:false,hspread:'linear',hclip:0,hmidp:'none',hmidv:'',hblur:0,hbord:true,fmin:'',fmax:'',nodata:'',stroke:'',sw:.6,labels:'name',lwhich:'all',lsize:1,lbold:true,lcolor:'',lhalo:true,lcase:false,leader:true,glabels:false,gsize:1,dist:false,pcl:false,stl:false,outline:false,linec:'',linew:1.4,dec:'auto',pre:'',suf:'',legend:'',legendShow:true,legendPos:'top',legendCounts:false,legendNo:false,topn:'none',lcol:'',bubble:'',bmax:22,bcol:'#14212a',bop:.55,fit:true,hic:'#f2a900',hiw:2.6,bgc:'',hscale:1,theme:'light',width:760},text:{title:'',desc:'',notes:'',src:'',by:''}});
 const DEF=()=>({v:2,app:'results',mk:MKDEF(),notes:{},byel:false,scope:'IN',house:'AC',level:'ac',mode:'winner',year:{},tab:'snap',pc:{},paint:{},lab:{},custom:{},legend:{},
   look:{stroke:'',sw:.7,bg:'',nofill:'',labels:'auto',lsize:1,halo:true,dist:false,pcb:false,zoom:true},
   focus:{on:false,ids:[],hi:'#ffd152',base:'#a8b0b8'},heat:{pal:'Teal',bins:5,rev:false},text:{title:'',sub:'',src:''},data:{},schemes:[]});
@@ -928,7 +956,7 @@ $('#scopeBtn').onclick=()=>{dlg.innerHTML=`<h2>Where to?</h2><input type="text" 
 const viewTallyIN=()=>{const t=new Map();IDX.states.forEach(s=>s.tally.forEach(([p,n])=>t.set(p,(t.get(p)||0)+n)));return[...t].sort((a,b)=>b[1]-a[1])};
 dlg.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.close!=null)dlg.close();
   if(b.dataset.st){dlg.close();if(S.house==='PC')return goResults('PC',b.dataset.st);if(b.dataset.st==='IN'){S.house='AC';S.scope='IN';sel=null;await openView(true);commit()}else goState(b.dataset.st)}
-  if(b.dataset.imp!=null){const d=parseTable($('#imp-text').value);if(ingest(d))dlg.close()}
+  if(b.dataset.imp!=null){if(S.app==='maker'){const a=textAOA($('#imp-text').value);if(!a||a.length<2||!impOpen([{name:'Pasted table',aoa:a}],'Pasted table'))toast('That did not look like a table. It needs a header row and at least one more row.');return}const d=parseTable($('#imp-text').value);if(ingest(d))dlg.close()}
   if(b.dataset.ex)doExport(b.dataset.ex)});
 
 /* ================= data import ================= */
@@ -941,6 +969,7 @@ function matchRows(D,recs,kind,code0){const byNo=new Map(recs.map(r=>[(r.code||'
   D.rows.forEach((row,i)=>{const k=row[D.key];if(k===''||k==null)return;const code=kind==='ST'?code0:D.stc!=null?stOf(row[D.stc]):null;let id=null;
     if(/^\d+$/.test(String(k).trim())){if(kind==='PC'){const c=recs.filter(r=>r.no===+k&&(oneState||(D.stc!=null&&norm(r.st)===norm(row[D.stc]))));id=c.length===1?c[0].id:null}else if(code)id=byNo.get(code+'|'+(+k))||null}
     if(!id){let c=byName.get(norm(k))||[];if(code)c=c.filter(r=>r.code===code||!r.code);if(kind==='PC'&&D.stc!=null)c=c.filter(r=>norm(r.st)===norm(row[D.stc]));id=c[0]?.id||null}
+    if(!id){const pm=/^\s*(\d{1,3})\s*[.\-–:)]\s*(\S.*)$/.exec(String(k));if(pm){let c=byName.get(norm(pm[2]))||[];if(code)c=c.filter(r=>r.code===code||!r.code);id=c[0]?.id||(code?byNo.get(code+'|'+(+pm[1])):null)||null}}
     if(!id&&kind==='STATES'){const n=norm(k),al={orissa:'odisha',uttaranchal:'uttarakhand',nctofdelhi:'delhi',newdelhi:'delhi',pondicherry:'puducherry',jammukashmir:'jammuandkashmir',andamanandnicobar:'andamanandnicobarislands',dadraandnagarhaveliandamananddiu:'dadraandnagarhaveli'}[n]||norm(IDX.states.find(x=>x.code.toLowerCase()===n)?.name||'');id=al?byName.get(al)?.[0]?.id||null:null}
     if(id&&map[id]==null)map[id]=i;else if(!id){const n=norm(k);let best=null,bd=3;if(n.length>3)for(const r of recs){if(code&&r.code&&r.code!==code)continue;const d=lev(n,norm(r.name));if(d<bd){bd=d;best=r}}un.push({i,k,s:best?.name||null,sid:best?.id||null})}});return{map,un}}
 function detectCols(d,recs,kind,code0){let stc=null;const si=d.cols.findIndex((c,i)=>/state|^st$|ut/i.test(c)&&d.rows.slice(0,20).some(r=>IDX.states.some(s=>norm(s.name)===norm(r[i])||s.code===String(r[i]).toUpperCase())));if((kind==='IN'||kind==='PC')&&si>=0)stc=si;
@@ -955,9 +984,10 @@ function useData(d){if(!d||!d.rows.length){toast('That did not look like a table
 const ingest=d=>S.app==='maker'?mkImport(d):useData(d);
 function pasteDialog(){dlg.innerHTML=`<h2>Paste your table</h2><p style="color:var(--muted);margin:0 0 8px">Copy cells from Excel or Google Sheets and paste them here. The first row should be the column names, and one column should hold the seat name or number.</p><textarea id="imp-text" aria-label="Pasted table" placeholder="Constituency&#9;Literacy rate&#10;Patti&#9;71.2&#10;Khem Karan&#9;64.8"></textarea><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-close>Cancel</button><button class="btn pri" data-imp>Analyse it</button></div>`;dlg.showModal()}
 let fileKind='';function pickFile(k){fileKind=k;const f=$('#file');f.value='';f.accept=k==='proj'?'.json':'.csv,.tsv,.txt,.xlsx,.xls,.json';f.click()}
-async function readFile(f){try{if(/\.xlsx?$/i.test(f.name)){if(!window.XLSX)throw new Error('Excel support did not load. Save the sheet as CSV and try again.');const wb=XLSX.read(await f.arrayBuffer()),a=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:''}).filter(r=>r.some(c=>String(c).trim()!==''));
+async function readFile(f){try{if(/\.xlsx?$/i.test(f.name)){if(!window.XLSX)throw new Error('Excel support did not load. Save the sheet as CSV and try again.');const wb=XLSX.read(await f.arrayBuffer());if(S.app==='maker'){impOpen(wb.SheetNames.filter(n=>!(wb.Workbook?.Sheets||[]).some(x=>x.name===n&&x.Hidden)).map(n=>({name:n,aoa:XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,defval:''})})),f.name);return}
+      const a=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:''}).filter(r=>r.some(c=>String(c).trim()!==''));
       ingest({cols:a[0].map((c,i)=>String(c||'Column '+(i+1))),rows:a.slice(1).map(r=>a[0].map((_,i)=>String(r[i]??'').trim()))})}
-    else{const text=await f.text();if(fileKind==='proj'||/"mapwright"/.test(text.slice(0,200))){const j=JSON.parse(text);if(!j.mapwright)throw new Error('That file is not a Mapwright project.');S={...DEF(),...j.state};S.mk={...MKDEF(),...S.mk,style:{...MKDEF().style,...S.mk?.style},text:{...MKDEF().text,...S.mk?.text}};sel=null;setAppUI();if(S.app==='maker')await mkOpen(true);else await openView(true);commit();toast('Project opened.')}else ingest(parseTable(text))}
+    else{const text=await f.text();if(fileKind==='proj'||/"mapwright"/.test(text.slice(0,200))){const j=JSON.parse(text);if(!j.mapwright)throw new Error('That file is not a Mapwright project.');S={...DEF(),...j.state};S.mk={...MKDEF(),...S.mk,style:{...MKDEF().style,...S.mk?.style},text:{...MKDEF().text,...S.mk?.text}};sel=null;setAppUI();if(S.app==='maker')await mkOpen(true);else await openView(true);commit();toast('Project opened.')}else if(S.app==='maker'){const a=textAOA(text);if(!a||a.length<2||!impOpen([{name:f.name,aoa:a}],f.name))toast('That did not look like a table. It needs a header row and at least one more row.')}else ingest(parseTable(text))}
   }catch(err){toast(err.message||'Could not read that file.')}}
 $('#file').addEventListener('change',e=>{if(e.target.files[0])readFile(e.target.files[0])});
 
@@ -977,19 +1007,17 @@ function tableCSV(){const D=S.data[V.key],rows=[...V.recs.values()].sort((a,b)=>
   return d3.csvFormatRows([['State','Seat no','Seat','Reserved','District','Lok Sabha seat','Year','Winner','Party','Votes','Vote share %','Runner-up','Runner-up party','Runner-up votes','Runner-up share %','Third','Third party','Third votes','Third share %','Fourth','Fourth party','Fourth votes','Fourth share %','Margin','Margin %','Turnout %','Electors','Painted colour',D&&D.val!=null?D.cols[D.val]:'Your data'],...rows])}
 function saveTemplate(){const rows=[...V.recs.values()].sort((a,b)=>d3.ascending(a.st+String(a.no).padStart(4,'0'),b.st+String(b.no).padStart(4,'0'))).map(r=>{const e=E(r);return[r.st,r.no,r.name,r.dist||'',e?.w[1]||'','']});save(`${baseName()}-template.csv`,d3.csvFormatRows([['State',V.kind==='PC'?'PC no':'AC no','Constituency','District','Winner party','Your value'],...rows]))}
 async function doExport(kind){const b=baseName();
-  if(kind==='svg')return save(b+'.svg',exportSVG());
+  if(['png','png4','svg'].includes(kind))return mxAsk(kind);
   if(kind==='csv')return save(b+'.csv',tableCSV());
   if(kind==='proj')return save(b+'-project.json',JSON.stringify({mapwright:2,state:S}));
   if(kind==='open'){dlg.close();return pickFile('proj')}
-  if(kind==='embed'){const code=`<figure style="margin:0">${exportSVG().replace(/ width="\d+" height="\d+"/,' width="100%"')}</figure>`;try{await navigator.clipboard.writeText(code);toast('Embed code copied.')}catch(e){dlg.innerHTML=`<h2>Embed code</h2><textarea readonly aria-label="Embed code">${esc(code)}</textarea><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-close>Close</button></div>`}return}
-  const s=exportSVG(),m=/width="(\d+)" height="(\d+)"/.exec(s),w=+m[1],h=+m[2],k=kind==='png4'?4:2.5,img=new Image(),url=URL.createObjectURL(new Blob([s],{type:'image/svg+xml'}));
-  img.onload=()=>{const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);c.toBlob(bl=>bl?save(b+'.png',bl):toast('This browser could not make the PNG. Try SVG.'),'image/png')};img.onerror=()=>toast('This browser could not make the PNG. Try SVG.');img.src=url}
-$('#exportBtn').onclick=()=>{if(S.app==='maker'){S.mk.step=4;mkSide();return}dlg.innerHTML=`<h2>Take the map with you</h2><p style="color:var(--muted);margin:0 0 10px">The picture is exactly what the map shows now, at its current zoom, with a headline, legend and source line added. Set the words in Customize.</p><div class="exp">
+  if(kind==='embed'){const code=`<figure style="margin:0">${exportSVG().replace(/ width="\d+" height="\d+"/,' width="100%"')}</figure>`;try{await navigator.clipboard.writeText(code);toast('Embed code copied.')}catch(e){dlg.innerHTML=`<h2>Embed code</h2><textarea readonly aria-label="Embed code">${esc(code)}</textarea><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-close>Close</button></div>`}return}}
+$('#exportBtn').onclick=()=>{if(S.app==='maker'){S.mk.step=4;mkSide();return}dlg.innerHTML=`<h2>Take the map with you</h2><p style="color:var(--muted);margin:0 0 10px">A picture gets a headline, legend and source line. You name the map and choose between the entire map and only what is on screen before it is saved.</p><div class="exp">
   <button data-ex="png"><b>PNG image</b><span>Sharp enough for slides and social posts</span></button><button data-ex="png4"><b>PNG, extra large</b><span>Four times the size, for print</span></button><button data-ex="svg"><b>SVG vector</b><span>Editable shapes for Illustrator or Figma</span></button><button data-ex="csv"><b>Results table (CSV)</b><span>Every seat with winner, margin and your data</span></button><button data-ex="embed"><b>Copy embed code</b><span>Paste the map into a web page</span></button><button data-ex="proj"><b>Save project</b><span>Colours, paint and data, to reopen later</span></button><button data-ex="open"><b>Open a project</b><span>Load a saved Mapwright file</span></button></div>
   <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-close>Close</button></div>`;dlg.showModal()};
 
 /* ================= blank maps: the map maker ================= */
-let M=null,mkT=d3.zoomIdentity,mkUn=[],mkQ='',mkAQ='',mkPrev=new Map(),mkTimer=0,mkTool='select',mkBrush='#ef4444',mkDrag=null,mkPainting=false,mkLast=null,mkJust=false,mkSel=new Set(),mkFilter='all',mkLQ='',mkRule={k:'all',p:'',n:10},mkFY=null,mkFill=null,mkLastI=null,mkCalc={op:'sub',a:0,b:0},mkMulti=false;
+let M=null,mkT=d3.zoomIdentity,mkUn=[],mkQ='',mkAQ='',mkPrev=new Map(),mkTimer=0,mkTool='select',mkBrush='#ef4444',mkDrag=null,mkPainting=false,mkLast=null,mkJust=false,mkSel=new Set(),mkFilter='all',mkLQ='',mkRule={k:'all',p:'',n:10},mkFY=null,mkFill=null,mkLastI=null,mkCalc={op:'sub',a:0,b:0},mkMulti=false,mkExporting=false;
 const mkSec=new Set(['heat','colour','labels','imp']);
 const mctx=document.createElement('canvas').getContext('2d'),MFF='Helvetica Neue,Helvetica,Arial,sans-serif',uid=()=>Math.random().toString(36).slice(2,8);
 const mmeasure=(t,size,weight=400)=>{mctx.font=`${weight} ${size}px ${MFF}`;return mctx.measureText(String(t??'')).width};
@@ -1045,7 +1073,9 @@ async function mkOpen(intro=true){const mk=S.mk;mkBusy(true);if(innerWidth<820&&
   }catch(err){toast(err.message||'Could not load that map.')}
   mkBusy(false)}
 
-function mkScale(){const st=S.mk.style,D=mset(),raw=[...M.seats.keys()].map(id=>D.vals[id]?.[D.show]).filter(v=>v!=null&&v!=='');if(!raw.length)return null;
+// 'show only part of the data': numbers outside the chosen range are treated as if the seat had no value
+const mkIn=v=>{const st=S.mk.style,a=num(st.fmin),b=num(st.fmax);if(!isFinite(a)&&!isFinite(b))return true;const n=num(v);return!isFinite(n)||((!isFinite(a)||n>=a)&&(!isFinite(b)||n<=b))};
+function mkScale(){const st=S.mk.style,D=mset(),raw=[...M.seats.keys()].map(id=>D.vals[id]?.[D.show]).filter(v=>v!=null&&v!==''&&mkIn(v));if(!raw.length)return null;
   const nums=raw.map(num).filter(isFinite),isNum=nums.length>=raw.length*.7,type=!isNum||st.type==='cat'?'cat':st.type==='smooth'?'smooth':'steps',col=D.cols[D.show]||'Value';
   if(st.heat&&isNum){const s=nums.slice().sort(d3.ascending),n=s.length,min=s[0],max=s.at(-1);let lo=min,hi=max;if(st.hclip>0&&n>4){lo=d3.quantile(s,st.hclip/100);hi=d3.quantile(s,1-st.hclip/100)}if(!(hi>lo)){lo=min;hi=max}
     const f=hrampFn(st),ramp=t=>f(st.hrev?1-t:t),spread=st.hspread==='rank'?'rank':st.hspread==='log'&&lo>0?'log':'linear';
@@ -1082,7 +1112,7 @@ function mkLegend(g,w,sc,extra,th){const st=S.mk.style;let y=0;const chips=(item
 const toPx=ll=>{const q=M.ctx.proj(ll);return q?mkT.apply(q):null},fromPx=(x,y)=>{const q=M.ctx.proj.invert(mkT.invert([x,y]));return q&&isFinite(q[0])&&isFinite(q[1])?q:null};
 function mkDraw(intro){if(!M)return;const st=S.mk.style,tx=S.mk.text,th=MKT(),W=st.fit?mkFitW():st.width,P=18,D=mset(),sc=mkScale();M.sc=sc;M.W=W;
   const svg=d3.select('#sheet');svg.selectAll('*').remove();svg.attr('font-family',MFF);const bg=svg.append('rect').attr('fill',th.bg);let y=P;
-  const txt=(str,size,weight,fill,key,lh,ph)=>{const ghost=!str;if(ghost&&!ph)return;const t=svg.append('text').attr('font-size',size).attr('font-weight',weight).attr('fill',ghost?th.mut:fill).attr('data-edit',key).style('cursor','text');
+  const txt=(str,size,weight,fill,key,lh,ph)=>{const ghost=!str;if(ghost&&(!ph||mkExporting))return;const t=svg.append('text').attr('font-size',size).attr('font-weight',weight).attr('fill',ghost?th.mut:fill).attr('data-edit',key).style('cursor','text');
     if(ghost)t.attr('class','ui').attr('font-style','italic').attr('opacity',.65);const lines=mwrap(str||ph,size,weight,W-2*P);lines.forEach((l,i)=>t.append('tspan').attr('x',P).attr('y',y+size+i*size*lh).text(l));y+=lines.length*size*lh+7};
   txt(tx.title,22,700,th.fg,'title',1.2,'Click here to add a headline');txt(tx.desc,14,400,th.mut,'desc',1.4,'Then a line that says what the colours show');y+=4;
   const extra=mkPainted(D);if(st.legendNo&&(sc||extra.length))extra.push({c:st.nodata||th.land,l:'No data'});if(st.bubble&&D.cols.includes(st.bubble))extra.push({c:st.bcol,l:'Circle size: '+st.bubble});const spotOn=Object.keys(D.spot).length>0;
@@ -1100,7 +1130,7 @@ function mkDraw(intro){if(!M)return;const st=S.mk.style,tx=S.mk.text,th=MKT(),W=
   M.feats.forEach(x=>{const d=path(x.f);if(!d){x.el=null;return}x.c=path.centroid(x.f);const b=path.bounds(x.f);x.b=b;x.bw=b[1][0]-b[0][0];x.bh=b[1][1]-b[0][1];
     const el=(x.void?gz:gzf).append('path').attr('d',d).attr('stroke',stroke).attr('stroke-width',st.sw).attr('stroke-linejoin','round').attr('vector-effect','non-scaling-stroke');x.el=el.node();
     if(x.void){el.attr('fill','url(#mkhatch)').attr('pointer-events','none');return}
-    const r=M.seats.get(x.id),v=D.vals[x.id]?.[D.show],has=v!=null&&v!=='',pc=D.paint[x.id];x.fill=pc||(sc&&has?sc.fn(v):null)||st.nodata||th.land;const prev=mkPrev.get(x.id);
+    const r=M.seats.get(x.id),v=D.vals[x.id]?.[D.show],has=v!=null&&v!==''&&mkIn(v),pc=D.paint[x.id];x.fill=pc||(sc&&has?sc.fn(v):null)||st.nodata||th.land;const prev=mkPrev.get(x.id);
     el.attr('fill',intro||!prev?x.fill:prev).attr('class','mseat').attr('data-id',x.id).attr('data-tip',`${r.name}\n${M.kind==='DIST'||M.kind==='STATES'?(r.n+(M.kind==='DIST'?' assembly seats':' Lok Sabha seats')):(M.kind==='PC'?'PC ':'AC ')+r.no+' · '+(r.dist||r.st||'')}\n`+[...D.cols.map((c,i)=>{const q=D.vals[x.id]?.[i];return q!=null&&q!==''?`${c}: ${isFinite(num(q))?mfmt(q):q}`:null}),pc&&D.pnames[pc]].filter(Boolean).join('\n'));
     if(blur)el.attr('stroke',x.fill).attr('stroke-width',blur*2.2);else if(noB)el.attr('stroke',x.fill);
     if(spotOn&&!D.spot[x.id])el.attr('fill-opacity',.16);
@@ -1128,7 +1158,7 @@ function mkLabels(){const c=M?.ctx;if(!c)return;c.gl.selectAll('*').remove();c.g
   if(st.glabels&&M.gl){const gs=fs*1.1*st.gsize,used=[];M.gl.slice().sort((a,b)=>b.w-a.w).forEach(o=>{if(!isFinite(o.c[0]))return;const p=mkT.apply(o.c),t=o.nm.toUpperCase(),tw=mmeasure(t,gs,700)+gs;if(p[0]<0||p[0]>pw||p[1]<0||p[1]>c.ph)return;const r=[p[0]-tw/2,p[1]-gs,p[0]+tw/2,p[1]+gs*.6];if(used.some(u=>r[0]<u[2]&&r[2]>u[0]&&r[1]<u[3]&&r[3]>u[1]))return;used.push(r);
       c.gl.append('text').attr('x',p[0]).attr('y',p[1]).attr('text-anchor','middle').attr('font-size',gs).attr('font-weight',700).attr('letter-spacing','.06em').attr('fill',th.fg).attr('opacity',.85).attr('paint-order','stroke').attr('stroke',th.bg).attr('stroke-width',3.5).attr('stroke-linejoin','round').attr('pointer-events','none').text(t)})}
   M.feats.forEach(x=>{if(!x.id||!x.c||!isFinite(x.c[0]))return;if(D.hide[x.id]&&!D.custom[x.id])return;const r=M.seats.get(x.id),v=D.vals[x.id]?.[li],has=v!=null&&v!=='',o=D.lab[x.id],forced=!!(D.custom[x.id]||D.pick[x.id]||o),mode=st.labels==='none'?(forced?'name':null):st.labels;if(!mode)return;
-    if(!forced){if(st.lwhich==='pick')return;if(st.lwhich==='data'&&!has&&!D.paint[x.id])return}
+    if(!forced){if(st.lwhich==='pick')return;if(st.lwhich==='data'&&(!has||!mkIn(D.vals[x.id]?.[D.show]))&&!D.paint[x.id])return}
     const nm=st.lcase?r.name.toUpperCase():r.name,val=has?(isFinite(num(v))?mfmt(v):String(v)):null;
     const lines=D.custom[x.id]?String(D.custom[x.id]).split('\n'):({name:[nm],value:[val||(forced?nm:null)],both:[nm,val],no:[String(r.no)],noname:[r.no+'  '+nm],rank:[rank?.get(x.id)?'#'+rank.get(x.id):(forced?nm:null)]}[mode]||[nm]).filter(Boolean);if(!lines.length)return;
     const tw=d3.max(lines,l=>mmeasure(l,fs,wt)),fits=x.bw*k>=tw+4&&x.bh*k>=lines.length*fs*1.2;if(!forced&&(st.lwhich==='fit'||(st.lwhich==='all'&&M.seats.size>700))&&!fits)return;  // on the all-India map 'every seat' would bury the map, so names appear as you zoom in
@@ -1186,7 +1216,7 @@ function mkAddCalc(){const D=mset(),{op,a,b}=mkCalc,A=D.cols[a],B=D.cols[b],ids=
   if(!n){D.cols.splice(j,1);toast('Those columns have no numbers to work with.');return}D.show=j;S.mk.style.type='auto';S.mk.style.legend='';commit();mkRender(false);toast(`Added “${name}” for ${nf(n)} ${unit()}s.`)}
 const mk2=(D,filled)=>{const facts=mkFactList(),ys=M.years||[],co=(id,v)=>`<select id="${id}" aria-label="Column">${D.cols.map((c,i)=>`<option value="${i}" ${v===i?'selected':''}>${esc(c)}</option>`).join('')}</select>`,two=['sub','add','pct'].includes(mkCalc.op);
   return`<h2>Add your data</h2><p>Every ${unit()} is in the list on the right. Type values there and drag the small square on a cell to copy it down, or bring in a whole file here.</p>
-  ${acc('imp','Bring in a file','Excel, CSV or paste',`<div class="drop"><b style="color:var(--ink);font:700 15px var(--display)">Drop an Excel or CSV file here</b><div class="row" style="justify-content:center;margin:9px 0 6px"><button class="btn pri" data-act="pick">Choose a file</button><button class="btn" data-act="paste">Paste a table</button><button class="btn" data-act="template">Get a template</button></div><span>One row per ${unit()}, with its name${M.kind==='ST'||M.kind==='PC'||M.kind==='IN'?' or number':''} and one or more value columns.</span></div>
+  ${acc('imp','Bring in a file','Excel, CSV or paste',`<div class="drop"><b style="color:var(--ink);font:700 15px var(--display)">Drop an Excel or CSV file here</b><div class="row" style="justify-content:center;margin:9px 0 6px"><button class="btn pri" data-act="pick">Choose a file</button><button class="btn" data-act="paste">Paste a table</button><button class="btn" data-act="template">Get a template</button></div><span>Any layout works. You choose the sheet, the ${unit()} column and the columns to bring in, clean the values and filter rows before anything goes on the map.</span>${IMP?`<div class="row" style="justify-content:center;margin-top:8px"><button class="btn sm" data-act="reimp">Change the last import: ${esc(IMP.name)}</button></div>`:''}</div>
     ${mkUn.length?`<div class="note"><b style="color:var(--ink)">${mkUn.length} rows did not match:</b> ${mkUn.slice(0,8).map((u,i)=>esc(u.k)+(u.sid?` (<a data-fix="${i}">use ${esc(u.s)}</a>)`:'')).join(', ')}${mkUn.length>8?' and '+(mkUn.length-8)+' more':''}. <a data-act="dismiss">Dismiss</a></div>`:''}`)}
   ${facts.length?acc('facts','Election facts as columns','winner, margin, turnout and more',`<p>One click adds a ready-made column from the results, so you can colour, label or select by it.</p>${ys.length>1?`<label class="f"><span>Election</span><select id="mk-fy">${ys.map(y=>`<option ${y===(mkFY||ys[0])?'selected':''}>${y}</option>`).join('')}</select></label>`:''}<div class="factgrid">${facts.map(([n],i)=>`<button data-fact="${i}">${n}</button>`).join('')}</div>`):''}
   ${acc('calc','Work out a new column','difference, share, rank',`<label class="f"><span>Sum to do</span><select id="mk-cop">${[['sub','A minus B (change, swing, gap)'],['add','A plus B'],['pct','A as a % of B'],['rank','Rank of A, 1 is highest'],['share','A as a share of the total']].map(([v,t])=>`<option value="${v}" ${mkCalc.op===v?'selected':''}>${t}</option>`).join('')}</select></label><label class="f"><span>A</span>${co('mk-ca',mkCalc.a)}</label>${two?`<label class="f"><span>B</span>${co('mk-cb',mkCalc.b)}</label>`:''}<div class="row"><button class="btn sm pri" data-act="calc">Add this column</button></div>`)}
@@ -1202,7 +1232,7 @@ const mkHeatHTML=(D)=>{const sc=M.sc,st=S.mk.style,on=sc?.type==='heat',cols=D.c
    ${st.heat&&!on?`<div class="note">The heatmap is on, but ${sc?'the column on the map holds words, not numbers':'there are no numbers on the map yet'}. ${cols.length?'Choose a number below.':`Type values in the list on the right, bring in a file in step 2${facts.length?', or use a ready-made number below':''}.`}</div>`:''}
    ${cols.length>1||(cols.length&&!on)?`<label class="f"><span>Number to heat by</span><select id="mk-heatcol">${on?'':'<option value="">Choose…</option>'}${cols.map(([c,i])=>`<option value="${i}" ${on&&D.show===i?'selected':''}>${esc(c)}</option>`).join('')}</select></label>`:''}
    ${facts.length?`<p style="margin:2px 0 0">Ready-made numbers${M.years.length?' from '+(mkFY||M.years[0]):' from the last election'}, one click each:</p><div class="row">${facts.map(([n,i])=>`<button class="btn sm" data-heatfact="${i}">${esc(n)}</button>`).join('')}</div>`:''}
-   <p style="margin:6px 0 0">Colours, low to high</p><div class="pals">${Object.keys(HRAMP).map(p=>`<button title="${p==='Custom'?'My own colours':p}" aria-label="${p==='Custom'?'My own colours':p+' colours'}" data-hramp="${p}" aria-pressed="${st.hramp===p}" style="background:${grad(p)}">${p==='Custom'?'<span style="font:700 10.5px var(--sans,inherit);color:#fff;text-shadow:0 0 3px #000,0 0 2px #000">My own</span>':''}</button>`).join('')}</div>
+   <p style="margin:6px 0 0">Colours, low to high</p><div class="pals">${Object.keys(HRAMP).map(p=>`<button title="${p==='Custom'?'My own colours':p}" aria-label="${p==='Custom'?'My own colours':p+' colours'}" data-hramp="${p}" aria-pressed="${st.hramp===p}" style="background:${grad(p)}">${p==='Custom'?'<span style="font:700 10.5px var(--body);color:#fff;text-shadow:0 0 3px #000,0 0 2px #000">My own</span>':''}</button>`).join('')}</div>
    ${st.hramp==='Custom'?cin('Low colour','mk.style.hlo')+(st.hmid3?cin('Middle colour','mk.style.hmid'):'')+cin('High colour','mk.style.hhi')+F.chk('Use a middle colour','mk.style.hmid3'):''}
    ${F.chk('Flip the colours','mk.style.hrev')}
    ${F.sel('Spread the colours','mk.style.hspread',[['linear','By value: true distances'],['rank','By rank: evens out a few extreme '+unit()+'s'],['log','Log scale: for very uneven numbers']])}
@@ -1217,6 +1247,7 @@ const mk3=(D)=>{const sc=M.sc,st=S.mk.style,painted=mkPainted(D),k=M.kind,nat=mk
     ${F.sel('Decimals','mk.style.dec',[['auto','Automatic'],['0','0'],['1','1'],['2','2']])}${F.text('Before the number','mk.style.pre','₹')}${F.text('After the number','mk.style.suf','%')}`:`<p>No values yet. Add data in step 2, or paint the map by hand below.</p>`;
   return`<h2>Design</h2>${D.cols.length>1?`<label class="bigf"><span>Column on the map</span><select id="mk-show">${D.cols.map((c,i)=>`<option value="${i}" ${D.show===i?'selected':''}>${esc(c)}</option>`).join('')}</select></label>`:''}
   ${acc('heat','Heatmap',st.heat?(sc?.type==='heat'?'on · '+esc(sc.col):'on, waiting for numbers'):'off',mkHeatHTML(D))}
+  ${acc('only','Show only part of the data',st.fmin!==''||st.fmax!==''?`${st.fmin!==''?'from '+esc(st.fmin):''} ${st.fmax!==''?'up to '+esc(st.fmax):''}`:'everything',`${F.text('From (lowest shown)','mk.style.fmin','e.g. 10')}${F.text('To (highest shown)','mk.style.fmax','leave empty for no upper limit')}<p>${Unit()}s whose number falls outside this range stay blank, as if they had no value. With labels set to “With data only”, their names disappear too.</p>`)}
   ${acc('colour','Colours from data',sc?.type==='heat'?'heatmap is on':sc?esc(sc.col):'no data yet',(sc?.type==='heat'?'<div class="note">The heatmap is on, so its colours come from the Heatmap section above. Picking a style here turns the heatmap off.</div>':'')+colour+F.color(`Empty ${unit()}s`,'mk.style.nodata','#e3e8eb'))}
   ${acc('paint','Paint by hand',painted.length?painted.length+' colours used':'pick a colour, click the map',`<p>Choose a colour, then click or drag across the map. Painted ${unit()}s override the data colours.</p>${swatches()}<div class="row"><button class="btn sm ${mkTool==='paint'?'pri':''}" data-tool="paint">Paint tool</button><button class="btn sm ${mkTool==='erase'?'pri':''}" data-tool="erase">Eraser</button><button class="btn sm" data-act="paintall">Paint all</button><button class="btn sm" data-act="clearpaint" ${painted.length?'':'disabled'}>Clear paint</button></div>
     ${painted.map(p=>`<label class="pcrow"><i class="sw" style="background:${p.c};display:block;width:24px;height:24px"></i><input type="text" data-pname="${p.c}" value="${esc(D.pnames[p.c]||'')}" placeholder="Name this colour for the legend" style="background:var(--raise);border:1px solid var(--line);border-radius:7px;padding:5px 8px;min-width:0"><small>${p.n}</small></label>`).join('')}`)}
@@ -1235,7 +1266,7 @@ const mk3=(D)=>{const sc=M.sc,st=S.mk.style,painted=mkPainted(D),k=M.kind,nat=mk
     ${D.ann.map(a=>`<div class="pcrow" style="grid-template-columns:44px minmax(0,1fr) auto"><small>${a.t}</small><span>${esc(a.text||'(no text)')}</span><button class="btn sm" data-anndel="${a.id}">Delete</button></div>`).join('')}`)}
   ${acc('words','Words',S.mk.text.title?'headline set':'headline, source',`${F.area('Headline','mk.text.title','Say what the reader should notice')}${F.area('Description','mk.text.desc','What is counted, the unit and the year')}${F.text('Notes','mk.text.notes')}${F.text('Source','mk.text.src','Where the numbers came from')}${F.text('Made by','mk.text.by')}`)}
   ${acc('sheet','Sheet',st.fit?'fits the space':st.width+' px wide',`${F.chk('Fit the sheet to the space available','mk.style.fit')}${F.range('Width','mk.style.width',320,1200,10)}${F.range('Map height','mk.style.hscale',.6,1.5,.02)}${F.color('Background','mk.style.bgc','#ffffff')}`)}`};
-const mk4=()=>`<h2>Take it with you</h2><p>The picture is exactly the sheet on the right, at the width and zoom you set.</p><div class="exp" style="grid-template-columns:1fr 1fr">
+const mk4=()=>`<h2>Take it with you</h2><p>For a picture you first name the map and choose between the entire map and only what is on screen, with a preview.</p><div class="exp" style="grid-template-columns:1fr 1fr">
   <button data-mx="png"><b>PNG image</b><span>For slides and social posts</span></button><button data-mx="png4"><b>PNG, extra large</b><span>Four times the size, for print</span></button><button data-mx="svg"><b>SVG vector</b><span>Editable in Illustrator or Figma</span></button><button data-mx="html"><b>Interactive web page</b><span>A file with hover tooltips</span></button><button data-mx="embed"><b>Copy embed code</b><span>Paste into your website</span></button><button data-mx="csv"><b>Data table (CSV)</b><span>Every ${unit()} with your columns</span></button><button data-mx="proj"><b>Save project</b><span>Reopen it later from Export</span></button><button data-mx="open"><b>Open a project</b><span>Load a saved Mapwright file</span></button></div>`;
 function mkSide(){M.sc=mkScale();const mk=S.mk,D=mset(),filled=[...M.seats.keys()].filter(id=>mkHas(D,id)).length;
   $('#mksteps').innerHTML=MSTEPS.map(([a,b],i)=>`<button data-step="${i+1}" aria-current="${mk.step===i+1?'step':'false'}" class="${i===0||(i===1&&filled)||(i===2&&mk.text.title)?'done':''}"><b>${i+1}</b><span>${a}<small>${b}</small></span></button>`).join('');
@@ -1247,7 +1278,7 @@ function mkBar(){const st=S.mk.style,TL=[['select','Select'],['box','Box'],['pai
    <div class="mk-base" role="group" aria-label="Basics for every map"><b>Basics</b>
     <label title="Colour every ${unit()} by its number, pale to strong">Heatmap<span class="seg"><button data-heat="1" aria-pressed="${!!st.heat}">On</button><button data-heat="0" aria-pressed="${!st.heat}">Off</button></span></label>
     <label>Labels<span class="seg">${[['none','Off'],['name','Name'],['value','Value'],['both','Name + value']].map(([v,t])=>`<button data-lb="${v}" aria-pressed="${st.labels===v}">${t}</button>`).join('')}</span></label>
-    <label>Show on<span class="seg">${[['all','Every '+unit()],['fit','Where it fits'],['pick','Selected only']].map(([v,t])=>`<button data-lw="${v}" aria-pressed="${st.lwhich===v}">${t}</button>`).join('')}</span></label>
+    <label>Show on<span class="seg">${[['all','Every '+unit()],['fit','Where it fits'],['data','With data only'],['pick','Selected only']].map(([v,t])=>`<button data-lw="${v}" aria-pressed="${st.lwhich===v}">${t}</button>`).join('')}</span></label>
     <label>Map colour<input type="color" data-bk="nodata" value="${st.nodata||MKT().land}" aria-label="Colour of empty ${unit()}s"></label>
     <label>Borders<input type="color" data-bk="stroke" value="${st.stroke||MKT().line}" aria-label="Border colour"></label>
     <label>Label text<input type="color" data-bk="lcolor" value="${st.lcolor||MKT().fg}" aria-label="Label text colour"></label>
@@ -1275,13 +1306,11 @@ function mkImport(d){if(!d||!d.rows.length){toast('That did not look like a tabl
 function mkCSV(blank){const D=mset(),nm=M.kind==='DIST'?'District':M.kind==='STATES'?'State':'Constituency',rows=[...M.seats.values()].map(r=>[...(M.kind==='STATES'?[]:[r.st]),r.no,r.name,...(M.kind==='ST'?[r.dist||'']:[]),...(blank?['']:D.cols.map((c,i)=>D.vals[r.id]?.[i]??''))]);return d3.csvFormatRows([[...(M.kind==='STATES'?[]:['State']),M.kind==='PC'?'PC no':M.kind==='ST'||M.kind==='IN'?'AC no':'No',nm,...(M.kind==='ST'?['District']:[]),...(blank?['Value']:D.cols)],...rows])}
 const mkName=()=>(S.mk.text.title||`${M.name}-${{PC:'lok-sabha',DIST:'districts',STATES:'states'}[M.kind]||'assembly'}-map`).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50);
 function mkSVG(tips){const c=$('#sheet').cloneNode(true);c.querySelectorAll('.ui').forEach(n=>n.remove());c.querySelectorAll('[class]').forEach(n=>n.removeAttribute('class'));c.querySelectorAll('[style]').forEach(n=>n.removeAttribute('style'));c.querySelectorAll('[data-id],[data-edit],[data-lid],[data-aid],[data-part]').forEach(n=>['data-id','data-edit','data-lid','data-aid','data-part'].forEach(a=>n.removeAttribute(a)));if(!tips)c.querySelectorAll('[data-tip]').forEach(n=>n.removeAttribute('data-tip'));c.removeAttribute('id');c.removeAttribute('style');c.setAttribute('xmlns','http://www.w3.org/2000/svg');return new XMLSerializer().serializeToString(c)}
-function mkEmbed(){return`<figure style="margin:0;max-width:${S.mk.style.width}px">${mkSVG(true).replace(/ width="\d+" height="\d+"/,' width="100%"').replace('<svg','<svg style="height:auto;display:block"')}<div class="mw-tip" style="position:fixed;display:none;pointer-events:none;background:#14212a;color:#fff;font:13px/1.35 system-ui,sans-serif;padding:6px 9px;border-radius:6px;white-space:pre-line;max-width:260px;z-index:9"></div><script>(function(){var f=document.currentScript.parentNode,t=f.querySelector('.mw-tip');f.addEventListener('mousemove',function(e){var el=e.target.closest('[data-tip]');if(!el){t.style.display='none';return}t.textContent=el.getAttribute('data-tip');t.style.display='block';t.style.left=Math.min(e.clientX+14,innerWidth-t.offsetWidth-6)+'px';t.style.top=(e.clientY+14)+'px'});f.addEventListener('mouseleave',function(){t.style.display='none'})})()<\/script></figure>`}
+function mkEmbed(svg){return`<figure style="margin:0;max-width:${S.mk.style.width}px">${(svg||mkSVG(true)).replace(/ width="\d+" height="\d+"/,' width="100%"').replace('<svg','<svg style="height:auto;display:block"')}<div class="mw-tip" style="position:fixed;display:none;pointer-events:none;background:#14212a;color:#fff;font:13px/1.35 system-ui,sans-serif;padding:6px 9px;border-radius:6px;white-space:pre-line;max-width:260px;z-index:9"></div><script>(function(){var f=document.currentScript.parentNode,t=f.querySelector('.mw-tip');f.addEventListener('mousemove',function(e){var el=e.target.closest('[data-tip]');if(!el){t.style.display='none';return}t.textContent=el.getAttribute('data-tip');t.style.display='block';t.style.left=Math.min(e.clientX+14,innerWidth-t.offsetWidth-6)+'px';t.style.top=(e.clientY+14)+'px'});f.addEventListener('mouseleave',function(){t.style.display='none'})})()<\/script></figure>`}
 async function mkExport(kind){const b=mkName();
-  if(kind==='svg')return save(b+'.svg',mkSVG());if(kind==='csv')return save(b+'.csv',mkCSV());if(kind==='proj')return save(b+'-project.json',JSON.stringify({mapwright:2,state:S}));if(kind==='open')return pickFile('proj');
-  if(kind==='html')return save(b+'.html',`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(S.mk.text.title||'Map')}</title></head><body style="margin:0;display:grid;place-items:center;min-height:100vh;background:${MKT().bg}">${mkEmbed()}</body></html>`);
-  if(kind==='embed'){try{await navigator.clipboard.writeText(mkEmbed());toast('Embed code copied.')}catch(e){dlg.innerHTML=`<h2>Embed code</h2><textarea readonly aria-label="Embed code">${esc(mkEmbed())}</textarea><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-close>Close</button></div>`;dlg.showModal()}return}
-  const s=mkSVG(),el=$('#sheet'),w=+el.getAttribute('width'),h=+el.getAttribute('height'),k=kind==='png4'?4:2.5,img=new Image(),url=URL.createObjectURL(new Blob([s],{type:'image/svg+xml'}));
-  img.onload=()=>{const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);c.toBlob(bl=>bl?save(b+'.png',bl):toast('This browser could not make the PNG. Try SVG.'),'image/png')};img.onerror=()=>toast('This browser could not make the PNG. Try SVG.');img.src=url}
+  if(['png','png4','svg','html'].includes(kind))return mxAsk(kind);
+  if(kind==='csv')return save(b+'.csv',mkCSV());if(kind==='proj')return save(b+'-project.json',JSON.stringify({mapwright:2,state:S}));if(kind==='open')return pickFile('proj');
+  if(kind==='embed'){try{await navigator.clipboard.writeText(mkEmbed());toast('Embed code copied.')}catch(e){dlg.innerHTML=`<h2>Embed code</h2><textarea readonly aria-label="Embed code">${esc(mkEmbed())}</textarea><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-close>Close</button></div>`;dlg.showModal()}return}}
 
 /* ----- maker events ----- */
 const mkb=$('#mkbody'),sheetEl=$('#sheet'),mkpop=$('#mkpop');
@@ -1373,6 +1402,7 @@ mkb.addEventListener('click',async e=>{const t=e.target.closest('[data-heat],[da
     else{if(a===S.mk.scope)return;S.mk.scope=a}await mkOpen(true);commit();return}
   if(t.dataset.mx)return mkExport(t.dataset.mx);if(t.dataset.tool)return mkSetTool(mkTool===t.dataset.tool?'select':t.dataset.tool);
   if(t.dataset.brush){mkBrush=t.dataset.brush;if(mkTool!=='paint')mkTool='paint';mkBar();mkSide();return}
+  if(a==='reimp'){if(IMP){IMP.X=impIndex();impShow()}return}
   if(a==='pick')return pickFile('data');if(a==='paste')return pasteDialog();if(a==='template')return save(mkName()+'-template.csv',mkCSV(true));
   if(t.dataset.heat!=null)mkHeat(t.dataset.heat==='1');
   else if(t.dataset.hramp){S.mk.style.hramp=t.dataset.hramp;S.mk.style.heat=true}
@@ -1584,6 +1614,193 @@ function swingResult(){const w=swingCalc(),maj=Math.floor(V.recs.size/2)+1,a0=w.
    ${w.flips.length?`<div class="tw" style="max-height:230px"><table class="t"><tr><th class="n">No</th><th>Seat that flips</th><th>From</th><th class="n">Margin now</th></tr>${w.flips.map(o=>`<tr class="cl" data-id="${o.r.id}"><td class="n">${o.r.no}</td><td>${esc(o.r.name)}</td><td>${chip(o.e.w[1])}</td><td class="n">${pf(o.e.mp)}</td></tr>`).join('')}</table></div><div class="row" style="margin-top:8px"><button class="btn sm pri" data-act="sw-spot">Spotlight these on the map</button><button class="btn sm" data-act="sw-clear">Clear spotlight</button></div>`:'<p>No seats change at this swing.</p>'}`}
 function swingHTML(){const w=swingCalc(),o=(list,cur,all)=>`${all?`<option value="*" ${cur==='*'?'selected':''}>every other party</option>`:''}${list.map(p=>`<option ${p===cur?'selected':''}>${esc(p)}</option>`).join('')}`;
   return`<h3>What if: a uniform swing</h3><div class="card"><div class="group"><label class="f"><span>Votes move to</span><select id="sw-a">${o([...new Set([...w.parties,...w.second])],w.A)}</select></label><label class="f"><span>Away from</span><select id="sw-b">${o(w.parties,w.B,true)}</select></label><label class="f"><span>Swing, <b id="sw-v">${w.s}</b> points</span><input type="range" id="sw-s" min="0.5" max="15" step="0.5" value="${w.s}"></label></div><div id="sw-out" style="margin-top:8px">${swingResult()}</div><p style="margin-top:8px">A rough guide: it moves the same share of the vote in every seat where the gaining party came second, and ignores third parties and local factors.</p></div>`}
+
+/* ================= blank maps: bringing in a file, step by step ================= */
+// A workbook or pasted table opens here first. The user picks the sheet, the header row, the seat column and the
+// value columns, cleans the values, filters rows and decides how repeated seats combine. Only then does it go on the map.
+let IMP=null;
+const XLCOL=i=>{let s='';i++;while(i>0){s=String.fromCharCode(65+(i-1)%26)+s;i=Math.floor((i-1)/26)}return s};
+const impNum=s=>{let t=String(s??'').trim();if(t==='')return null;let neg=false;if(/^\(.+\)$/.test(t)){neg=true;t=t.slice(1,-1)}
+  t=t.replace(/^(rs\.?|inr|₹|\$|€|£)\s*/i,'').replace(/\s*(%|percent|per cent|pct)$/i,'').replace(/[,\s]/g,'');
+  if(!/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(t))return null;const n=+t;return isFinite(n)?(neg?-n:n):null};
+function textAOA(text){text=String(text||'').replace(/^\uFEFF/,'');if(!text.trim())return null;
+  if(text.trim()[0]==='['){try{const a=JSON.parse(text);if(Array.isArray(a)&&a.length&&a[0]&&typeof a[0]==='object'&&!Array.isArray(a[0])){const cols=[...new Set(a.flatMap(o=>Object.keys(o)))];return[cols,...a.map(o=>cols.map(c=>o[c]==null?'':String(o[c])))]}}catch(e){}}
+  const top=text.split('\n').filter(l=>l.trim()).slice(0,12),cnt=ch=>d3.sum(top,l=>l.split(ch).length-1),d=cnt('\t')>=top.length-2&&cnt('\t')>0?'\t':cnt(';')>cnt(',')?';':',';return d3.dsvFormat(d).parseRows(text).map(r=>r.map(c=>String(c)))}  // a title line above the table must not decide the separator
+
+// ----- finding the seat a row is about -----
+function impIndex(){const recs=[...M.seats.values()],byNo=new Map(),byName=new Map();recs.forEach(r=>{byNo.set((r.code||'')+'|'+r.no,r.id);const k=norm(r.name);if(!byName.has(k))byName.set(k,[]);byName.get(k).push(r)});
+  const kind=M.multi&&M.kind==='ST'?'IN':M.kind,one=new Set(recs.map(r=>r.st)).size===1,AL={orissa:'OD',uttaranchal:'UK',nctofdelhi:'DL',newdelhi:'DL',pondicherry:'PY',jammukashmir:'JK',jk:'JK',up:'UP',mp:'MP',hp:'HP',ap:'AP',tn:'TN',wb:'WB'};
+  const AR=areas(),stCode=s=>{const k=norm(s);if(!k)return null;const a=AR.find(x=>norm(x.name)===k||x.code.toLowerCase()===k);return a?a.code:(AL[k]||null)},nameOf=c=>AR.find(a=>a.code===c)?.name;
+  return{recs,byNo,byName,kind,one,stCode,nameOf,code0:one&&recs[0]?.code?recs[0].code:null}}
+function impFind(X,k,stv){k=String(k??'').replace(/[\u00a0\s]+/g,' ').trim();if(!k)return null;const code=X.code0||(stv!=null&&stv!==''?X.stCode(stv):null),stn=code?X.nameOf(code):null,scoped=!X.one&&!!code;
+  const inSt=r=>!scoped||(r.code?r.code===code:r.st===stn);
+  const byNo=n=>{if(X.one||scoped){const c=X.recs.filter(r=>r.no===n&&inSt(r));return c.length===1?c[0].id:null}return null};
+  const byName=s=>{let c=X.byName.get(norm(s))||[];if(scoped)c=c.filter(inSt);return c.length?c[0].id:null};
+  if(/^\d{1,3}(\.0+)?$/.test(k))return X.kind==='DIST'||X.kind==='STATES'?null:byNo(+k);
+  const pm=/^(?:ac|pc|no\.?)?\s*#?\s*(\d{1,3})\s*[.\-–:)]\s*(\S.*)$/i.exec(k);if(pm)return byName(pm[2])||(X.kind==='DIST'||X.kind==='STATES'?null:byNo(+pm[1]));
+  const sm=/^(\S.*?)\s*[\[(]\s*(?:ac|pc|no\.?)?\s*#?\s*(\d{1,3})\s*[\])]$/i.exec(k);if(sm&&byName(sm[1]))return byName(sm[1]);
+  const hit=byName(k);if(hit)return hit;if(X.kind==='STATES'){const c=X.stCode(k);if(c)return byName(X.nameOf(c))}return null}
+
+// ----- opening a file -----
+function impOpen(sheets,name){if(!M)return false;
+  sheets=sheets.map(s=>{const a=(s.aoa||[]).map(r=>(r||[]).map(c=>c==null?'':String(c)));let w=0;a.forEach(r=>{for(let i=r.length-1;i>=w;i--)if(r[i].trim()!==''){w=i+1;break}});let h=a.length;while(h&&!a[h-1].some(c=>c.trim()!==''))h--;return{name:s.name,w,aoa:a.slice(0,h).map(r=>d3.range(w).map(i=>r[i]??''))}}).filter(s=>s.aoa.length>1&&s.w>0);
+  if(!sheets.length){toast('That file has no table in it. It needs a row of column names and at least one more row.');return false}
+  IMP={name:name||'Pasted table',sheets,si:0,X:impIndex()};let first=-1,best=-1,bi=0;
+  sheets.forEach((s,i)=>{IMP.si=i;impSetup(true);if(first<0&&IMP.seen>=3)first=i;if(IMP.seen>best){best=IMP.seen;bi=i}});IMP.si=first>=0?first:bi;impSetup();impShow();return true}
+function impCols(){const s=IMP.sheets[IMP.si],h=s.aoa[IMP.hdr]||[],seen={};IMP.cols=d3.range(s.w).map(i=>{let c=String(h[i]||'').replace(/\s+/g,' ').trim()||'Column '+XLCOL(i);if(seen[c]){seen[c]++;c+=' ('+seen[c]+')'}else seen[c]=1;return c});
+  IMP.rows=s.aoa.slice(IMP.hdr+1).map((r,i)=>({r,n:IMP.hdr+2+i})).filter(o=>o.r.some(c=>c.trim()!==''))}
+function impDetect(){const X=IMP.X,all=IMP.rows,stepN=Math.max(1,Math.ceil(all.length/500)),rows=all.filter((o,i)=>i%stepN===0),nat=!X.one;IMP.stc=null;  // a sample spread over the whole sheet
+  if(nat){let b=0;IMP.cols.forEach((c,i)=>{const n=rows.filter(o=>X.stCode(o.r[i])).length;if(n>rows.length*.6&&n>b){b=n;IMP.stc=i}})}
+  let best=-1;IMP.key=0;IMP.seen=0;IMP.cols.forEach((c,i)=>{if(i===IMP.stc)return;const ids=new Set();let t=0,f=0,m=0;rows.forEach(o=>{const k=o.r[i];if(k.trim()==='')return;f++;const id=impFind(X,k,IMP.stc!=null?o.r[IMP.stc]:null);if(id){m++;ids.add(id);if(!/^\d+(\.0+)?$/.test(k.trim()))t++}});
+    // seats found, scaled down when many cells in the column match nothing (a serial number) or match by number alone
+    const sc=ids.size*(f?m/f:0)*(m&&t<m*.5?.6:1)+(f?.3*t/f:0)+(/(^|[^a-z])(ac|pc|seat|const\w*|name|district|state)([^a-z]|$)/i.test(c)?.5:0);if(sc>best){best=sc;IMP.key=i;IMP.seen=ids.size}})}
+const IMPSKIP=/^(s|l|sl|sr|s\.?\s*no\.?|sr\.?\s*no\.?|sl\.?\s*no\.?|serial(\s*no\.?)?|#|no\.?|ac\s*(#|no\.?|number)|pc\s*(#|no\.?|number)|seat\s*no\.?|link|url)$/i;
+function impSetup(quiet){const s=IMP.sheets[IMP.si];let h=s.aoa.findIndex((r,i)=>i<25&&r.filter(c=>c.trim()!=='').length>=Math.min(2,s.w));IMP.hdr=h<0?0:h;impCols();impDetect();if(quiet)return;impDefaults();impRecipe()}
+function impDefaults(){const X=IMP.X,rows=IMP.rows,n=rows.length||1;IMP.use=new Set();IMP.type={};IMP.rename={};IMP.fix={};IMP.o={trim:true,nums:true,blanks:true,zero:false,round:'',tcase:''};IMP.filt=[];IMP.top={on:false,dir:'top',n:10,c:''};IMP.dup='first';IMP.pv={on:false,by:'',val:''};IMP.used=false;
+  IMP.cols.forEach((c,i)=>{if(i===IMP.key||i===IMP.stc)return;const filled=rows.filter(o=>o.r[i].trim()!=='').length;if(filled<Math.max(1,n*.05))return;if(IMPSKIP.test(c.trim())||/^Column [A-Z]+$/.test(c)&&filled<n*.5)return;
+    const sample=rows.slice(0,60).filter(o=>o.r[i].trim()!==''),same=sample.filter(o=>impFind(X,o.r[i],IMP.stc!=null?o.r[IMP.stc]:null)===impFind(X,o.r[IMP.key],IMP.stc!=null?o.r[IMP.stc]:null)&&impFind(X,o.r[i])).length;if(sample.length&&same>sample.length*.8)return;  // a second copy of the seat name
+    if(/^https?:\/\//i.test(sample[0]?.r[i]||''))return;IMP.use.add(i)});
+  const D=mset(),part=IMP.seen<M.seats.size*.9;IMP.after={mode:'add',lab:part,both:true,heat:false,hcol:''}}
+// the same layout as last time: reuse the choices made then
+const impSig=()=>IMP.sheets[IMP.si].name+'|'+IMP.cols.join('|');
+function impRecipe(){const R=(S.mk.recipes||{})[impSig()];if(!R)return;const ix=n=>IMP.cols.indexOf(n);
+  if(ix(R.key)>=0)IMP.key=ix(R.key);IMP.stc=R.stc&&ix(R.stc)>=0?ix(R.stc):IMP.stc;IMP.use=new Set(R.use.map(ix).filter(i=>i>=0));IMP.type={};Object.entries(R.type||{}).forEach(([n,t])=>{if(ix(n)>=0)IMP.type[ix(n)]=t});IMP.rename={};Object.entries(R.rename||{}).forEach(([n,t])=>{if(ix(n)>=0)IMP.rename[ix(n)]=t});
+  IMP.o={...IMP.o,...R.o};IMP.filt=(R.filt||[]).map(f=>({c:ix(f.c),op:f.op,v:f.v})).filter(f=>f.c>=0);IMP.top={...IMP.top,...R.top};IMP.dup=R.dup||'first';IMP.pv={...IMP.pv,...R.pv};IMP.after={...IMP.after,...R.after};IMP.used=true}
+function impRemember(){const nm=i=>IMP.cols[i],R={key:nm(IMP.key),stc:IMP.stc!=null?nm(IMP.stc):'',use:[...IMP.use].map(nm),type:Object.fromEntries(Object.entries(IMP.type).map(([i,t])=>[nm(i),t])),rename:Object.fromEntries(Object.entries(IMP.rename).filter(([i,t])=>t).map(([i,t])=>[nm(i),t])),o:IMP.o,filt:IMP.filt.map(f=>({c:nm(f.c),op:f.op,v:f.v})),top:IMP.top,dup:IMP.dup,pv:IMP.pv,after:{lab:IMP.after.lab,both:IMP.after.both,heat:IMP.after.heat,hcol:IMP.after.hcol}};
+  const all=S.mk.recipes??={};delete all[impSig()];all[impSig()]=R;const ks=Object.keys(all);while(ks.length>12)delete all[ks.shift()]}
+
+// ----- cleaning, filtering, matching, combining -----
+function impBuild(){const X=IMP.X,o=IMP.o,C=IMP.cols,rows=IMP.rows,stv=r=>IMP.stc!=null?r[IMP.stc]:null,isN=x=>x!==''&&impNum(x)!=null;
+  const tc=s=>o.tcase==='title'?s.toLowerCase().replace(/(^|[\s\-/(])([a-z])/g,(m,a,b)=>a+b.toUpperCase()):o.tcase==='upper'?s.toUpperCase():o.tcase==='lower'?s.toLowerCase():s;
+  const cell=(raw,ci)=>{let s=String(raw??'');if(o.trim)s=s.replace(/[\u00a0\s]+/g,' ').trim();if(s===''||(o.blanks&&/^(-+|–|—|\.+|na|n\.a\.?|n\/a|nil|null|none|nan|#n\/a|#ref!|#div\/0!|#value!|#name\?)$/i.test(s)))return'';
+    const t=IMP.type[ci]||'auto';if(t==='text')return tc(s);
+    if(o.nums||t!=='auto'){const n=impNum(s);if(n!=null){let x=t==='pct'?n*100:n;x=o.round!==''?+x.toFixed(+o.round):+x.toPrecision(12);return o.zero&&x===0?'':String(x)}}
+    return t==='auto'?tc(s):''};
+  // what each column looks like once cleaned
+  const prof=C.map((c,i)=>{const v=rows.map(r=>cell(r.r[i],i)).filter(x=>x!==''),nn=v.filter(isN).length,d=new Map();for(const x of v){if(d.size>60&&!d.has(x))continue;d.set(x,(d.get(x)||0)+1)}return{filled:v.length,num:v.length>0&&nn>=v.length*.7,smp:v.slice(0,3),distinct:d.size<=60?[...d].sort((a,b)=>b[1]-a[1]).map(x=>x[0]):null}});
+  const low=s=>String(s).trim().toLowerCase(),test=(f,r)=>{const x=cell(r[f.c],f.c),n=impNum(x),v=String(f.v??'').trim(),vn=impNum(v);switch(f.op){
+    case'eq':return n!=null&&vn!=null?n===vn:low(x)===low(v);case'ne':return!(n!=null&&vn!=null?n===vn:low(x)===low(v));case'in':return v.split(/\s*[,|;]\s*/).filter(Boolean).some(q=>low(q)===low(x));
+    case'has':return low(x).includes(low(v));case'nhas':return!low(x).includes(low(v));case'ge':return n!=null&&vn!=null&&n>=vn;case'le':return n!=null&&vn!=null&&n<=vn;case'gt':return n!=null&&vn!=null&&n>vn;case'lt':return n!=null&&vn!=null&&n<vn;
+    case'blank':return x==='';case'nblank':return x!=='';default:return true}};
+  const live=IMP.filt.filter(f=>f.c>=0&&f.c<C.length&&(['blank','nblank'].includes(f.op)||String(f.v??'').trim()!=='')),kept=rows.filter(o=>live.every(f=>test(f,o.r)));
+  // match rows to seats
+  const groups=new Map(),unk=new Map();kept.forEach(o=>{const k=String(o.r[IMP.key]??'').replace(/\s+/g,' ').trim();if(!k)return;const id=IMP.fix[k]||impFind(X,k,stv(o.r));if(id){if(!groups.has(id))groups.set(id,[]);groups.get(id).push(o.r)}else if(!unk.has(k))unk.set(k,o.n)});
+  const un=[...unk].slice(0,200).map(([k,n])=>{const q=norm(k.replace(/^\s*\d{1,3}\s*[.\-–:)]\s*/,''));let best=null,bd=3;if(q.length>3)for(const r of X.recs){const d=lev(q,norm(r.name));if(d<bd){bd=d;best=r}}return{k,n,s:best?.name||null,sid:best?.id||null}});
+  const dupSeats=[...groups.values()].filter(g=>g.length>1).length,use=[...IMP.use].filter(i=>i!==IMP.key&&i!==IMP.stc&&i<C.length).sort((a,b)=>a-b);
+  const agg=(vals,numeric,nrows)=>{const v=vals.filter(x=>x!=='');if(IMP.dup==='count')return String(nrows);if(!v.length)return'';if(IMP.dup==='last')return v.at(-1);if(IMP.dup==='join')return[...new Set(v)].join(', ');
+    if(numeric&&['sum','avg','max','min'].includes(IMP.dup)){const ns=v.map(impNum).filter(x=>x!=null);if(!ns.length)return'';const r=IMP.dup==='sum'?d3.sum(ns):IMP.dup==='avg'?d3.mean(ns):IMP.dup==='max'?d3.max(ns):d3.min(ns);return String(o.round!==''?+r.toFixed(+o.round):+r.toPrecision(12))}return v[0]};
+  let cols=[],data=new Map(),numc=[];const pv=IMP.pv,pb=+pv.by,pvv=+pv.val;
+  if(pv.on&&pv.by!==''&&pv.val!==''&&pb<C.length&&pvv<C.length){const freq=new Map();groups.forEach(g=>g.forEach(r=>{const b=cell(r[pb],pb);if(b!=='')freq.set(b,(freq.get(b)||0)+1)}));cols=[...freq].sort((a,b)=>b[1]-a[1]).slice(0,40).map(x=>x[0]);numc=cols.map(()=>prof[pvv].num);
+    groups.forEach((g,id)=>data.set(id,cols.map(cn=>{const rs=g.filter(r=>cell(r[pb],pb)===cn);return rs.length?agg(rs.map(r=>cell(r[pvv],pvv)),prof[pvv].num,rs.length):''})))}
+  else{const names={};cols=use.map(i=>{let n=(IMP.rename[i]||'').trim()||C[i];while(names[n])n+=' ·';names[n]=1;return n});numc=use.map(i=>IMP.dup==='count'||prof[i].num);
+    groups.forEach((g,id)=>data.set(id,use.map(i=>g.length===1?cell(g[0][i],i):agg(g.map(r=>cell(r[i],i)),prof[i].num,g.length))))}
+  // top or bottom N seats by one of the columns going on the map
+  let cut=0;if(IMP.top.on&&cols.length){const j=Math.max(0,cols.indexOf(IMP.top.c)),ranked=[...data].map(([id,a])=>[id,impNum(a[j])]).filter(d=>d[1]!=null).sort((a,b)=>IMP.top.dir==='top'?b[1]-a[1]:a[1]-b[1]),keep=new Set(ranked.slice(0,Math.max(1,+IMP.top.n||10)).map(d=>d[0]));cut=data.size-keep.size;data=new Map([...data].filter(([id])=>keep.has(id)))}
+  return{cols,data,numc,prof,rowsIn:rows.length,rowsKept:kept.length,matched:data.size,un,dupSeats,cut,missing:M.seats.size-data.size}}
+
+// ----- the dialog -----
+const IMPOPS=[['eq','is'],['ne','is not'],['in','is one of'],['has','contains'],['nhas','does not contain'],['ge','is at least'],['le','is at most'],['gt','is more than'],['lt','is less than'],['nblank','is filled in'],['blank','is blank']];
+function impShow(){const s=IMP.sheets[IMP.si],B=IMP.B=impBuild(),C=IMP.cols,u=unit(),X=IMP.X,body=dlg.querySelector('.impbody'),keep=body?body.scrollTop:0,D=mset(),hasData=Object.values(D.vals).some(a=>a.some(x=>x!=null&&x!==''));
+  const sel=(k,opts,val)=>`<select data-imp="${k}">${opts.map(([v,t])=>`<option value="${esc(v)}" ${String(v)===String(val)?'selected':''}>${esc(t)}</option>`).join('')}</select>`,chk=(k,on,t)=>`<label><input type="checkbox" data-imp="${k}" ${on?'checked':''}>${t}</label>`;
+  const colOpts=C.map((c,i)=>[i,c]),numOut=B.cols.filter((c,i)=>B.numc[i]),n=i=>`<i>${i}</i>`;let step=0;
+  if(!IMP.after.touched)IMP.after.lab=B.matched<M.seats.size*.9;if(IMP.after.heat&&!numOut.includes(IMP.after.hcol))IMP.after.hcol=numOut.at(-1)||'';if(!B.cols.includes(IMP.top.c))IMP.top.c=numOut.at(-1)||B.cols[0]||'';
+  const seats=[...B.data].slice(0,8),ready=B.matched>0&&B.cols.length>0;
+  dlg.classList.add('wide');dlg.innerHTML=`<div class="impw"><div class="imphd"><h2>Bring in your data</h2><p>${esc(IMP.name)} · ${nf(s.aoa.length)} rows in this sheet. Nothing goes on the map until you press the button at the bottom.</p></div><div class="impbody">
+   ${IMP.used?`<div class="note" style="margin-top:10px">This layout looks like one you brought in before, so the same choices are filled in. <a data-impfresh style="color:var(--accent);cursor:pointer;text-decoration:underline">Start fresh instead</a></div>`:''}
+   ${IMP.sheets.length>1?`<div class="impsec"><h3>${n(++step)}Sheet <small>${IMP.sheets.length} sheets with a table in this file</small></h3><div class="row">${IMP.sheets.map((x,i)=>`<button class="btn sm ${i===IMP.si?'pri':''}" data-impsheet="${i}">${esc(x.name)} <small style="opacity:.75">${nf(x.aoa.length-1)}</small></button>`).join('')}</div></div>`:''}
+   <div class="impsec"><h3>${n(++step)}Where the ${u}s are</h3><div class="impgrid"><label>Column names are on row <input type="number" data-imp="hdr" min="1" max="${Math.min(60,s.aoa.length-1)}" value="${IMP.hdr+1}"></label><label>${Unit()} name or number is in ${sel('key',colOpts,IMP.key)}</label>${X.one?'':`<label>State is in ${sel('stc',[['','No state column'],...colOpts],IMP.stc??'')}</label>`}</div>
+     <p class="impstat ${B.matched?'ok':'bad'}"><b>${nf(B.matched)}</b> of ${nf(M.seats.size)} ${u}s on this map found in the file.${B.missing>0?` The other <b>${nf(B.missing)}</b> stay blank.`:' Every one is covered.'}${!B.matched?` Check the column above, and that the map in step 1 (${esc(M.name)}) is the one this file is about.`:''}</p>
+     ${B.un.length?`<p class="impun"><b>${B.un.length}</b> ${B.un.length===1?'name was':'names were'} not recognised: ${B.un.slice(0,10).map((x,i)=>esc(x.k)+(x.sid?` (<a data-impfix="${i}">use ${esc(x.s)}</a>)`:'')).join(', ')}${B.un.length>10?' and '+(B.un.length-10)+' more':''}.</p>`:''}</div>
+   <div class="impsec"><h3>${n(++step)}Columns to bring in <small>${B.cols.length} chosen</small></h3>${IMP.pv.on?'<p style="margin:0 0 6px;color:var(--muted)">One column per value is switched on below, so that decides the columns.</p>':`<div class="row" style="margin-bottom:6px"><button class="btn sm" data-impall="1">All</button><button class="btn sm" data-impall="0">None</button><button class="btn sm" data-impall="num">Numbers only</button></div>`}
+     <div class="tw" style="max-height:230px"><table class="t impcols"><tr><th></th><th>Column in the file</th><th>Name on the map</th><th>Read as</th><th>First values, cleaned</th><th class="n">Filled</th></tr>${C.map((c,i)=>{const p=B.prof[i],role=i===IMP.key?u+' column':i===IMP.stc?'state column':'';
+       return`<tr class="${role||!IMP.use.has(i)?'off':''}"><td>${role?'':`<input type="checkbox" data-imp="use:${i}" ${IMP.use.has(i)?'checked':''} aria-label="Bring in ${esc(c)}">`}</td><td>${esc(c)}${role?` <small style="color:var(--accent)">${role}</small>`:''}</td><td>${role?'':`<input type="text" data-imp="rename:${i}" value="${esc(IMP.rename[i]||'')}" placeholder="${esc(c)}" aria-label="Name on the map for ${esc(c)}">`}</td><td>${role?'':sel('type:'+i,[['auto','Auto: '+(p.num?'number':'text')],['num','Number'],['pct','Fraction × 100'],['text','Text']],IMP.type[i]||'auto')}</td><td class="smp">${esc(p.smp.join(' · '))}</td><td class="n">${nf(p.filled)}</td></tr>`}).join('')}</table></div></div>
+   <div class="impsec"><h3>${n(++step)}Clean the values</h3><div class="impchk">${chk('o:trim',IMP.o.trim,'Trim stray spaces')}${chk('o:nums',IMP.o.nums,'Read numbers written as text: 12%, 1,23,456, ₹500')}${chk('o:blanks',IMP.o.blanks,'Treat -, NA, N/A, nil as blank')}${chk('o:zero',IMP.o.zero,'Treat 0 as blank')}
+     <label>Round to ${sel('o:round',[['','as they are'],['0','whole numbers'],['1','1 decimal'],['2','2 decimals']],IMP.o.round)}</label><label>Text as ${sel('o:tcase',[['','written'],['title','Title Case'],['upper','CAPITALS'],['lower','lower case']],IMP.o.tcase)}</label></div></div>
+   <div class="impsec"><h3>${n(++step)}Keep only some rows <small>${nf(B.rowsKept)} of ${nf(B.rowsIn)} rows kept</small></h3>${IMP.filt.map((f,k)=>{const dv=B.prof[f.c]?.distinct;return`<div class="impf">${sel('fc:'+k,colOpts,f.c)}${sel('fo:'+k,IMPOPS,f.op)}${['blank','nblank'].includes(f.op)?'':`<input type="text" data-imp="fv:${k}" value="${esc(f.v||'')}" placeholder="${f.op==='in'?'values, separated by commas':'value'}" list="impdl${k}" aria-label="Value to compare with">${dv?`<datalist id="impdl${k}">${dv.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`:''}`}<button class="btn sm" data-impdelf="${k}" aria-label="Remove this condition">Remove</button></div>`}).join('')}
+     <div class="impf"><button class="btn sm" data-impaddf>${IMP.filt.length?'Add another condition':'Add a condition'}</button><span style="color:var(--muted);font-size:12.5px">For example: District is Amritsar, or Status is not Done, or Share is at least 10.</span></div>
+     <div class="impf">${chk('top:on',IMP.top.on,'Keep only the')}${sel('top:dir',[['top','top'],['bottom','bottom']],IMP.top.dir)}<input type="number" data-imp="top:n" min="1" max="999" value="${IMP.top.n}" aria-label="How many">${u}s by ${sel('top:c',B.cols.map(c=>[c,c]),IMP.top.c)}</div></div>
+   ${B.dupSeats||IMP.pv.on?`<div class="impsec"><h3>${n(++step)}More than one row for a ${u} <small>${nf(B.dupSeats)} ${u}s have several rows</small></h3><div class="impgrid"><label>Combine them by ${sel('dup',[['first','taking the first row'],['last','taking the last row'],['sum','adding up'],['avg','averaging'],['max','taking the highest'],['min','taking the lowest'],['count','counting the rows'],['join','joining the text']],IMP.dup)}</label></div>
+     <div class="impf" style="margin-top:8px">${chk('pv:on',IMP.pv.on,'Or make one column for each value of')}${sel('pv:by',[['','choose'],...colOpts.filter(([i])=>i!==IMP.key)],IMP.pv.by)} <span>filled with</span> ${sel('pv:val',[['','choose'],...colOpts.filter(([i])=>i!==IMP.key)],IMP.pv.val)}</div><p style="margin:4px 0 0;color:var(--muted);font-size:12.5px">For a long list such as one row per ${u} and community, this gives a column for each community.</p></div>`:''}
+   <div class="impsec"><h3>${n(++step)}On the map</h3><div class="impchk">${hasData?`<label>${sel('a:mode',[['add','Add these columns to what is on the map'],['replace','Replace what is on the map']],IMP.after.mode)}</label>`:''}${chk('a:lab',IMP.after.lab,`Name and value only on the ${u}s in this file, the rest stay blank`)}${chk('a:both',IMP.after.both,'Show the value under the name')}
+     ${numOut.length?`<label><input type="checkbox" data-imp="a:heat" ${IMP.after.heat?'checked':''}>Build a heatmap from ${sel('a:hcol',numOut.map(c=>[c,c]),IMP.after.hcol)}</label>`:''}</div></div>
+   <div class="impsec"><h3>Preview <small>the first ${seats.length} of ${nf(B.matched)} ${u}s as they will go on the map</small></h3>${ready?`<div class="tw" style="max-height:220px"><table class="t"><tr><th>${Unit()}</th>${B.cols.slice(0,9).map(c=>`<th>${esc(c)}</th>`).join('')}${B.cols.length>9?`<th>+${B.cols.length-9} more</th>`:''}</tr>${seats.map(([id,a])=>`<tr><td>${esc(M.seats.get(id).name)}</td>${a.slice(0,9).map((v,j)=>`<td class="${B.numc[j]?'n':''}">${esc(v)}</td>`).join('')}${B.cols.length>9?'<td></td>':''}</tr>`).join('')}</table></div>`:`<div class="note">${B.matched?'Tick at least one column above.':`No row matches a ${u} yet.`}</div>`}</div>
+   </div><div class="impft"><span class="st">${ready?`${nf(B.matched)} ${u}s · ${B.cols.length} ${B.cols.length===1?'column':'columns'}${B.cut?` · ${nf(B.cut)} left out by the top or bottom rule`:''}`:''}</span><button class="btn" data-impcsv ${ready?'':'disabled'}>Download the cleaned table</button><button class="btn" data-close>Cancel</button><button class="btn pri" data-impgo ${ready?'':'disabled'}>Put it on the map</button></div></div>`;
+  if(!dlg.open)dlg.showModal();const nb=dlg.querySelector('.impbody');if(nb)nb.scrollTop=keep}
+function impCSV(){const B=IMP.B,q=v=>{v=String(v??'');return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v},nat=!IMP.X.one;
+  return[[...(nat?['State']:[]),'No',Unit(),...B.cols],...[...B.data].map(([id,a])=>{const r=M.seats.get(id);return[...(nat?[r.st]:[]),r.no,r.name,...a]})].map(r=>r.map(q).join(',')).join('\n')}
+function impApply(){const B=IMP.B=impBuild();if(!B.matched||!B.cols.length)return;const D=mset(),st=S.mk.style,A=IMP.after;
+  if(A.mode==='replace'){D.cols=[];D.vals={}}else mkFresh(D);
+  const idx=B.cols.map(c=>{let j=D.cols.indexOf(c);if(j<0){D.cols.push(c);j=D.cols.length-1}return j});B.data.forEach((a,id)=>{const v=D.vals[id]??=[];a.forEach((x,n)=>v[idx[n]]=x)});
+  const numJ=idx.filter((j,n)=>B.numc[n]),hj=A.heat&&B.cols.includes(A.hcol)?idx[B.cols.indexOf(A.hcol)]:null;D.show=hj??numJ.at(-1)??idx[0];st.type='auto';st.legend='';if(hj!=null)st.heat=true;
+  if(A.lab){st.lwhich='data';if(st.labels==='none')st.labels='name'}if(A.both&&st.labels!=='none')st.labels='both';
+  mkUn=[];  // names are fixed inside the dialog, so nothing is left over
+  impRemember();const left=B.un.length;commit();dlg.close();mkRender(false);
+  toast(`${nf(B.matched)} ${unit()}s filled from ${nf(B.rowsKept)} rows.${B.missing>0?` ${nf(B.missing)} stay blank.`:''}${left?` ${left} names were not recognised.`:''}`)}
+dlg.addEventListener('close',()=>dlg.classList.remove('wide'));
+dlg.addEventListener('click',e=>{if(!IMP||!dlg.querySelector('.impw'))return;const t=e.target.closest('[data-impsheet],[data-impall],[data-impfix],[data-impaddf],[data-impdelf],[data-impgo],[data-impcsv],[data-impfresh]');if(!t||t.disabled)return;const d=t.dataset;
+  if(d.impgo!=null)return impApply();if(d.impcsv!=null)return save(mkName()+'-cleaned.csv',impCSV());
+  if(d.impsheet!=null){IMP.si=+d.impsheet;impSetup()}
+  else if(d.impfresh!=null){impDetect();impDefaults()}
+  else if(d.impall!=null){const B=IMP.B;IMP.use=new Set(IMP.cols.map((c,i)=>i).filter(i=>i!==IMP.key&&i!==IMP.stc&&(d.impall==='1'||(d.impall==='num'&&B.prof[i].num))))}
+  else if(d.impfix!=null){const x=IMP.B.un[+d.impfix];if(x?.sid)IMP.fix[x.k]=x.sid}
+  else if(d.impaddf!=null){const c=IMP.cols.findIndex((n,i)=>i!==IMP.key&&i!==IMP.stc&&IMP.B.prof[i].distinct&&IMP.B.prof[i].distinct.length>1);IMP.filt.push({c:c<0?0:c,op:'eq',v:''})}
+  else if(d.impdelf!=null)IMP.filt.splice(+d.impdelf,1);
+  impShow()});
+dlg.addEventListener('change',e=>{if(!IMP||!dlg.querySelector('.impw'))return;const t=e.target,k=t.dataset.imp;if(!k)return;const v=t.type==='checkbox'?t.checked:t.value,[a,b]=k.split(':');
+  if(k==='hdr'){IMP.hdr=clamp((+v||1)-1,0,IMP.sheets[IMP.si].aoa.length-2);impCols();impDetect();impDefaults();impRecipe()}
+  else if(k==='key'){IMP.key=+v;IMP.use.delete(IMP.key);IMP.fix={}}
+  else if(k==='stc'){IMP.stc=v===''?null:+v;if(IMP.stc!=null)IMP.use.delete(IMP.stc)}
+  else if(a==='use')v?IMP.use.add(+b):IMP.use.delete(+b);
+  else if(a==='rename')IMP.rename[+b]=v;
+  else if(a==='type'){IMP.type[+b]=v;IMP.use.add(+b)}
+  else if(a==='o')IMP.o[b]=v;
+  else if(a==='fc'){IMP.filt[+b].c=+v;IMP.filt[+b].v=''}else if(a==='fo')IMP.filt[+b].op=v;else if(a==='fv')IMP.filt[+b].v=v;
+  else if(a==='top')IMP.top[b]=b==='n'?clamp(+v||10,1,999):v;
+  else if(k==='dup')IMP.dup=v;
+  else if(a==='pv')IMP.pv[b]=v;
+  else if(a==='a'){IMP.after[b]=v;if(b==='lab')IMP.after.touched=true}
+  impShow()});
+
+/* ================= saving a picture: name the map, choose how much of it ================= */
+let MX=null;
+const mxSlug=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)||'map';
+// One picture of the current map as SVG text. area 'all' ignores the zoom on screen; the screen is put back as it was afterwards.
+function mapShot(o){
+  if(S.app==='maker'){const keepT=mkT,t=S.mk.text,kt=t.title,kd=t.desc;mkExporting=true;if(o.area==='all')mkT=d3.zoomIdentity;t.title=o.name;t.desc=o.desc;mkPrev=new Map();mkDraw(false);
+    const el=$('#sheet'),out={svg:mkSVG(o.tips),w:+el.getAttribute('width'),h:+el.getAttribute('height')};mkExporting=false;mkT=keepT;t.title=kt;t.desc=kd;mkPrev=new Map();mkDraw(false);return out}
+  const keepT=ctx.T,t=S.text,kt=t.title,ks=t.sub,all=o.area==='all';if(all){ctx.T=d3.zoomIdentity;ctx.gz.attr('transform',null);drawLabels()}t.title=o.name;if(o.desc)t.sub=o.desc;
+  const svg=exportSVG(),m=/width="([\d.]+)" height="([\d.]+)"/.exec(svg);t.title=kt;t.sub=ks;if(all){ctx.T=keepT;ctx.gz.attr('transform',keepT);drawLabels()}return{svg,w:+m[1],h:+m[2]}}
+function rasterSave(sh,k,b){const img=new Image(),url=URL.createObjectURL(new Blob([sh.svg],{type:'image/svg+xml'}));
+  img.onload=()=>{const c=document.createElement('canvas');c.width=Math.round(sh.w*k);c.height=Math.round(sh.h*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);c.toBlob(bl=>bl?save(b+'.png',bl):toast('This browser could not make the PNG. Try SVG.'),'image/png')};img.onerror=()=>toast('This browser could not make the PNG. Try SVG.');img.src=url}
+function mxAsk(kind){const mk=S.app==='maker',T=mk?mkT:ctx.T,zoomed=Math.abs(T.k-1)>.01||Math.abs(T.x)>1||Math.abs(T.y)>1,cur=mk?S.mk.text:S.text;
+  const auto=mk?`${M.name}${M.sc?': '+M.sc.col:''}`:`${V.name}: ${V.kind==='PC'?'Lok Sabha':V.kind==='IN'?'latest assembly results':'assembly election'}${V.year?' '+V.year:''}`;
+  MX={mk,kind,auto,name:cur.title||auto,desc:(mk?cur.desc:cur.sub)||'',area:'all',zoomed,touched:false,url:null};MX.file=mxSlug(MX.name);
+  const K=[['png','PNG image, for slides and posts'],['png4','PNG, extra large: four times the size, for print'],['svg','SVG vector, editable in Illustrator or Figma'],...(mk?[['html','Interactive web page with hover details']]:[])];
+  dlg.classList.add('wide');dlg.innerHTML=`<div class="impw"><div class="imphd"><h2>Save the picture</h2><p>Name the map and choose how much of it to save. The preview is exactly what you will get.</p></div>
+   <div class="impbody"><div class="mxg"><div>
+     <label class="mxf"><span>Map name, printed at the top</span><input type="text" data-mxk="name" value="${esc(MX.name)}" placeholder="${mk?'Leave empty for no name on the picture':esc(auto)}"></label>
+     <label class="mxf"><span>Line under the name</span><input type="text" data-mxk="desc" value="${esc(MX.desc)}" placeholder="Optional, for example what the colours show"></label>
+     <div class="mxf"><span>How much of the map</span><label class="mxr"><input type="radio" name="mxarea" data-mxk="area" value="all" checked>The entire map</label><label class="mxr"><input type="radio" name="mxarea" data-mxk="area" value="view" ${zoomed?'':'disabled'}>Only what is on screen now${zoomed?', zoomed as you left it':''}</label>${zoomed?'':'<small>You have not zoomed or moved the map, so both give the same picture.</small>'}</div>
+     <label class="mxf"><span>Save as</span><select data-mxk="kind">${K.map(([v,t])=>`<option value="${v}" ${v===kind?'selected':''}>${t}</option>`).join('')}</select></label>
+     <label class="mxf"><span>File name</span><span class="row" style="flex-wrap:nowrap"><input type="text" data-mxk="file" value="${esc(MX.file)}" aria-label="File name"><b id="mxext"></b></span></label>
+    </div><div class="mxp"><div class="mxprev"><img id="mxprev" alt="Preview of the picture that will be saved"></div><small id="mxsize"></small></div></div></div>
+   <div class="impft"><button class="btn" data-close>Cancel</button><button class="btn pri" data-mxgo>Save the picture</button></div></div>`;
+  if(!dlg.open)dlg.showModal();mxPreview()}
+function mxPreview(){if(!MX||!dlg.querySelector('#mxprev'))return;const sh=mapShot({area:MX.area,name:MX.name.trim(),desc:MX.desc.trim()}),k=MX.kind==='png4'?4:2.5,ext={png:'.png',png4:'.png',svg:'.svg',html:'.html'}[MX.kind];
+  if(MX.url)URL.revokeObjectURL(MX.url);MX.url=URL.createObjectURL(new Blob([sh.svg],{type:'image/svg+xml'}));$('#mxprev').src=MX.url;$('#mxext').textContent=ext;
+  $('#mxsize').textContent=ext==='.png'?`${nf(Math.round(sh.w*k))} by ${nf(Math.round(sh.h*k))} pixels`:ext==='.svg'?'Vector: stays sharp at any size':'A web page that opens in any browser'}
+function mxSave(){clearTimeout(MX.tm);const name=MX.name.trim(),desc=MX.desc.trim(),b=mxSlug(MX.file||name||MX.auto),k=MX.kind,X=MX;
+  if(X.mk){S.mk.text.title=name;S.mk.text.desc=desc}else{if(name&&name!==X.auto)S.text.title=name;if(desc)S.text.sub=desc}  // the name stays with the map
+  const sh=mapShot({area:X.area,name,desc,tips:k==='html'});dlg.close();commit();if(X.mk)mkSide();else if(S.tab==='cust')renderPanel();
+  if(k==='svg')return save(b+'.svg',sh.svg);
+  if(k==='html')return save(b+'.html',`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(name||'Map')}</title></head><body style="margin:0;display:grid;place-items:center;min-height:100vh;background:${MKT().bg}">${mkEmbed(sh.svg)}</body></html>`);
+  rasterSave(sh,k==='png4'?4:2.5,b)}
+dlg.addEventListener('close',()=>{if(MX?.url){URL.revokeObjectURL(MX.url);MX.url=null}});
+dlg.addEventListener('click',e=>{if(MX&&e.target.closest('[data-mxgo]'))mxSave()});
+dlg.addEventListener('input',e=>{const k=e.target.dataset?.mxk;if(!MX||!k)return;const v=e.target.value;
+  if(k==='file'){MX.file=v;MX.touched=true;return}
+  if(k==='name'){MX.name=v;if(!MX.touched){MX.file=mxSlug(v||MX.auto);dlg.querySelector('[data-mxk="file"]').value=MX.file}}else MX[k]=v;
+  clearTimeout(MX.tm);MX.tm=setTimeout(mxPreview,k==='name'||k==='desc'?350:0)});
 
 /* ================= boot ================= */
 (async()=>{try{IDX=await J('res/index.json');FULL=IDX.full||{}}catch(e){$('#pbody').innerHTML='<div class="note">The election data did not load. Reload the page to try again.</div>';return}
