@@ -368,6 +368,16 @@ dialog.dlg.wide{width:min(1010px,97vw);max-height:93vh;padding:0;overflow:hidden
 .mxp{display:grid;gap:7px;align-content:start}.mxp small{color:var(--muted);text-align:center}
 .mxprev{border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:10px;display:grid;place-items:center;min-height:200px}
 .mxprev img{max-width:100%;max-height:58vh;display:block;box-shadow:0 2px 12px -4px rgba(0,0,0,.45)}
+#map .seat,#sheet .mseat{transform-box:fill-box;transform-origin:center}
+.anim{display:inline-flex;gap:5px;align-items:center}
+.anim select{background:var(--raise);border:1px solid var(--line);border-radius:7px;padding:4px 6px;font-size:12px;color:var(--ink);max-width:170px}
+.anim .play,.years .play{background:var(--accent);color:var(--accent-ink);border:1px solid var(--accent);border-radius:999px;padding:4px 11px;font:600 12px var(--body);cursor:pointer;white-space:nowrap;transition:transform .15s,filter .15s}
+.anim .play:hover,.years .play:hover{transform:scale(1.05);filter:brightness(1.08)}
+.yrstamp{position:absolute;left:22px;bottom:16px;transform-origin:left bottom;z-index:3;pointer-events:none;font:800 clamp(38px,6vw,72px)/1 var(--display);color:var(--ink);text-align:left;text-shadow:0 0 14px var(--bg),0 0 5px var(--bg)}
+.yrstamp small{display:block;font:600 13px/1.5 var(--body);color:var(--muted)}
+.btn{transition:transform .14s,filter .14s,background .15s,border-color .15s}.btn:active:not(:disabled){transform:scale(.95)}
+.srow{transition:background .18s}
+.toolsw,.sw{transition:transform .14s}.sw:hover{transform:scale(1.18)}
 dialog.dlg.big{width:min(1000px,97vw);max-height:94vh;padding:0;background:#eef2f4;overflow:auto}
 .opbar{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line);color:var(--ink);font:700 15px var(--display)}
 .opwrap{padding:16px}
@@ -535,6 +545,7 @@ function busy(on,txt){$('#busytxt').textContent=txt||'Loading the map';$('#busy'
 const hashName=()=>S.app==='maker'?'blank-maps':S.house==='PC'?(S.scope==='IN'?'lok-sabha':'ls-'+S.scope.toLowerCase()):S.scope==='IN'?'':'ac-'+S.scope.toLowerCase();
 function setHash(){try{const n=hashName();if(location.hash.slice(1)===n)return;if(n)location.hash=n;else history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
 async function openView(intro=true){
+  tlStop();
   if(S.scope!=='IN'&&!areas().some(a=>a.code===S.scope&&(S.house==='PC'||a.ac)))S.scope='IN';
   busy(true,S.house==='PC'?'Loading Lok Sabha seats'+(S.scope==='IN'?'':' of '+(areas().find(a=>a.code===S.scope)?.name||'')):S.scope==='IN'?'Loading every assembly seat':'Loading '+(IDX.states.find(s=>s.code===S.scope)?.name||''));
   try{
@@ -614,16 +625,16 @@ function drawMap(intro){
   const gz=svg.append('g').attr('class','gz');ctx.gz=gz;const gs=gz.append('g'),cx=w/2,cy=h/2,many=V.feats.length>700;
   V.feats.forEach(x=>{const d=path(x.f);if(!d){x.el=null;return}x.c=path.centroid(x.f);const b=path.bounds(x.f);x.b=b;x.bw=b[1][0]-b[0][0];x.bh=b[1][1]-b[0][1];
     const p=gs.append('path').attr('d',d).attr('class',x.void?'void':'seat').attr('stroke-linejoin','round').attr('vector-effect','non-scaling-stroke');if(x.id)p.attr('data-id',x.id);x.el=p.node();
-    if(intro&&!x.void)p.classed(many?'fadein':'pop',true).style('--d',Math.round(Math.hypot(x.c[0]-cx,x.c[1]-cy)*(many?.9:1.5))+'ms')});
+    });
   ctx.gb=gz.append('g');
-  if(intro&&!many)gz.append('path').attr('class','outline ui').attr('d',path(topojson.mesh(V.topo,V.obj,(a,b)=>a===b))).attr('pathLength',1).attr('stroke','var(--accent)').attr('stroke-width',2).attr('vector-effect','non-scaling-stroke').transition().delay(1500).duration(600).style('opacity',0).remove();
+  if(intro&&!many&&AN().style!=='off')gz.append('path').attr('class','outline ui').attr('d',path(topojson.mesh(V.topo,V.obj,(a,b)=>a===b))).attr('pathLength',1).attr('stroke','var(--accent)').attr('stroke-width',2).attr('vector-effect','non-scaling-stroke').transition().delay(1500).duration(600).style('opacity',0).remove();
   ctx.gsel=gz.append('g').attr('class','ui');ctx.gl=svg.append('g').attr('class','labels');
   if(V.kind==='IN'){const g=d3.group(V.feats,x=>x.st);V.stl=[...g].map(([c,xs])=>({code:c,name:IDX.states.find(s=>s.code===c)?.name||c,c:path.centroid({type:'FeatureCollection',features:xs.map(x=>x.f)}),w:d3.max(xs,x=>x.b?.[1][0]??0)-d3.min(xs,x=>x.b?.[0][0]??w)}))}
   ctx.T=d3.zoomIdentity;
   ctx.zoom=d3.zoom().scaleExtent([.8,80]).filter(e=>e.type==='wheel'||(tool==='select'&&!e.button&&!e.target.closest?.('.lbl')))
     .on('zoom',e=>{ctx.T=e.transform;gz.attr('transform',e.transform);cancelAnimationFrame(ctx.raf);ctx.raf=requestAnimationFrame(()=>{drawLabels();$('#st-z').textContent='zoom '+e.transform.k.toFixed(1)+'×'})});
   svg.call(ctx.zoom).on('dblclick.zoom',null);svg.call(ctx.zoom.transform,d3.zoomIdentity);
-  recolor();drawBorders();
+  recolor();drawBorders();if(intro)playReveal();
 }
 function drawBorders(){const g=ctx.gb;if(!g)return;g.selectAll('*').remove();if(V.kind!=='ST')return;const c=V.key,rk=(o,f)=>{const r=V.recs.get(`${c}-${o.properties.no}`);return r?f(r):'~'+o.properties.no};
   const line=(f,wd,col,dash)=>g.append('path').attr('d',ctx.path(topojson.mesh(V.topo,V.obj,(a,b)=>a!==b&&rk(a,f)!==rk(b,f)))).attr('fill','none').attr('stroke',col).attr('stroke-width',wd).attr('stroke-linejoin','round').attr('vector-effect','non-scaling-stroke').attr('pointer-events','none').attr('stroke-dasharray',dash||null);
@@ -678,7 +689,7 @@ function renderLegend(){const L=legendModel(),el=$('#legend');const it=o=>`<butt
 function renderTop(){const st=IDX.states.find(s=>s.code===S.scope);
   $('#scopeBtn').innerHTML=`${esc(S.house==='PC'?V.one||'India':st?st.name:'India')}<small>${S.house==='PC'?V.recs.size+(V.recs.size===1?' seat':' seats'):st?st.seats+' seats':nf(d3.sum(IDX.states,s=>s.seats))+' seats'}</small><i></i>`;
   $$('#house button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.h===S.house));
-  $('#years').innerHTML=V.years.length?V.years.map(y=>`<button data-y="${y}" aria-pressed="${y===V.year}">${y}</button>`).join(''):'<span>Latest result in each state</span>';
+  $('#years').innerHTML=V.years.length?V.years.map(y=>`<button data-y="${y}" aria-pressed="${y===V.year}">${y}</button>`).join('')+(V.years.length>1?`<button class="play" data-tl title="Play every election in order, oldest first">${TL?'Stop':'Play years'}</button>`:''):'<span>Latest result in each state</span>';
   hbtn()}
 function renderBar(){const opt=(v,t,cur)=>`<option value="${v}" ${cur===v?'selected':''}>${t}</option>`,m=S.mode,k=V.kind;
   const modes=[['winner','Winning party'],['margin','Margin of victory'],k!=='IN'&&['change','Changed hands'],k!=='IN'&&['share',"Winner's vote share"],k!=='IN'&&['turnout','Turnout'],k!=='IN'&&['type','Reserved seats'],k==='ST'&&V.regs?.length&&['region','Regions'],['data','My data'],['blank','Blank canvas']].filter(Boolean);
@@ -686,7 +697,7 @@ function renderBar(){const opt=(v,t,cur)=>`<option value="${v}" ${cur===v?'selec
    <label>Colour by <select id="mode">${modes.map(([v,t])=>opt(v,t,m)).join('')}</select></label>
    <label>Labels <select id="labels">${[['auto','Names that fit'],['no','Seat numbers'],['party','Party'],['winner','Name and winner'],['value','Name and value'],['none','None']].map(([v,t])=>opt(v,t,S.look.labels)).join('')}</select></label>
    <label title="Colour and count each seat by its latest by-election, where one has been held since the general election on show"><input type="checkbox" id="byel" ${S.byel?'checked':''}>Count by-elections</label>
-   ${k==='ST'&&S.level==='ac'?`<label><input type="checkbox" id="ovd" ${S.look.dist?'checked':''}>District lines</label><label><input type="checkbox" id="ovp" ${S.look.pcb?'checked':''}>Lok Sabha lines</label>`:''}`;
+   ${k==='ST'&&S.level==='ac'?`<label><input type="checkbox" id="ovd" ${S.look.dist?'checked':''}>District lines</label><label><input type="checkbox" id="ovp" ${S.look.pcb?'checked':''}>Lok Sabha lines</label>`:''}${animCtl()}`;
   const I={select:'M5 3l13 7-6 2-2 6z',paint:'M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z',erase:'M4 15l9-10 7 6-8 9H8z M8 20h12',focus:'M12 4v3 M12 17v3 M4 12h3 M17 12h3 M12 9a3 3 0 1 0 .1 0'};
   $('#tools').innerHTML=[['select','Select and pan (V)'],['paint','Paint seats (B)'],['erase','Erase paint (E)'],['focus','Spotlight seats (F)']].map(([t,l])=>`<button data-tool="${t}" title="${l}" aria-label="${l}" aria-pressed="${tool===t}"><svg viewBox="0 0 24 24"><path d="${I[t]}"/></svg></button>`).join('')+`<hr><button data-z="1.6" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M12 5v14 M5 12h14"/></svg></button><button data-z="0.625" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button data-z="0" title="Fit the whole map" aria-label="Fit the whole map"><svg viewBox="0 0 24 24"><path d="M4 9V4h5 M20 9V4h-5 M4 15v5h5 M20 15v5h-5"/></svg></button>`;
   const q=$('#quick');q.hidden=tool!=='paint';if(tool==='paint')q.innerHTML=QUICK.map(c=>`<button class="sw" style="background:${c}" data-c="${c}" aria-pressed="${brush===c}" aria-label="Brush ${c}"></button>`).join('');
@@ -843,7 +854,7 @@ async function fillSegs(){const box=$('#segs');if(!box)return;const r=V.recs.get
    ${rows.map(o=>`<div class="seg4"><button class="hrow" data-go="${code}-${o.no}" style="border-top:0" title="Open this assembly seat"><span class="yy">${o.g.y}<small>AC ${o.no}</small></span><span class="who"><span>${esc(o.a.n)}</span><small>${esc(o.a.d||'')}${o.b?` · by-election ${o.b.y}: ${esc(o.b.w[0])} (${esc(o.b.w[1])})`:''}</small></span>${chip((o.b||o.g).w[1])}</button>${t4HTML(o.g)}</div>`).join('')}</div>`}
 
 /* ================= selection and navigation ================= */
-async function selectSeat(id,zoom=true){if(!V.recs.has(id))return;sel={k:'seat',id};selBy=selByNext;selByNext=null;S.tab='snap';drawSel();renderPanel();renderList();const x=V.byId.get(id);if(x?.b&&zoom&&S.look.zoom)zoomToBounds(x.b,.3,V.kind==='ST'?9:22);const row=$(`.lrow[data-id="${id}"]`);row?.scrollIntoView({block:'nearest'})}
+async function selectSeat(id,zoom=true){if(!V.recs.has(id))return;sel={k:'seat',id};selBy=selByNext;selByNext=null;S.tab='snap';drawSel();ping(ctx.gsel,V.byId.get(id),ctx.T.k);renderPanel();renderList();const x=V.byId.get(id);if(x?.b&&zoom&&S.look.zoom)zoomToBounds(x.b,.3,V.kind==='ST'?9:22);const row=$(`.lrow[data-id="${id}"]`);row?.scrollIntoView({block:'nearest'})}
 async function goState(code,seatId){if(V.kind==='IN'&&S.house==='AC'){const ids=[...V.byId.keys()].filter(i=>i.startsWith(code+'-')),b=boundsOf(ids);if(b)await zoomToBounds(b,.85,40,650)}
   S.house='AC';S.scope=code;sel=null;await openView(true);commit();if(seatId&&V.recs.has(seatId))setTimeout(()=>selectSeat(seatId),700)}
 async function goto(id){const m=/^([A-Z]{2})-(\d+)$/.exec(id);if(m){if(S.house==='AC'&&S.scope===m[1])return selectSeat(id);return goState(m[1],id)}if(id.startsWith('P-')){if(S.house!=='PC'||!V.recs.has(id)){S.house='PC';S.scope='IN';await openView(true);commit()}selectSeat(id)}}
@@ -877,8 +888,8 @@ new ResizeObserver(()=>{clearTimeout(ctx.rt);ctx.rt=setTimeout(()=>{if(V&&($('#m
 
 /* ================= events: chrome ================= */
 $('#house').addEventListener('click',async e=>{const b=e.target.closest('[data-h]');if(!b||b.dataset.h===S.house)return;S.house=b.dataset.h;sel=null;await openView(true);commit()});
-$('#years').addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(!b)return;selBy=null;V.year=+b.dataset.y;S.year[V.key]=V.year;recolor();renderAll();commit()});
-$('#mapbar').addEventListener('change',e=>{const t=e.target;if(t.id==='byel'){S.byel=t.checked;selBy=null;recolor();renderAll();commit();return}if(t.id==='mode')S.mode=t.value;if(t.id==='labels')S.look.labels=t.value;if(t.id==='ovd')S.look.dist=t.checked;if(t.id==='ovp')S.look.pcb=t.checked;recolor();drawBorders();renderPanel();commit()});
+$('#years').addEventListener('click',e=>{if(e.target.closest('[data-tl]'))return tlPlay();tlStop();const b=e.target.closest('[data-y]');if(!b)return;selBy=null;V.year=+b.dataset.y;S.year[V.key]=V.year;colourWave(V.feats);recolor();renderAll();commit()});
+$('#mapbar').addEventListener('change',e=>{const t=e.target;if(t.dataset.an)return;if(t.id==='byel'){S.byel=t.checked;selBy=null;colourWave(V.feats);recolor();renderAll();commit();return}if(t.id==='mode'){S.mode=t.value;colourWave(V.feats)}if(t.id==='labels')S.look.labels=t.value;if(t.id==='ovd')S.look.dist=t.checked;if(t.id==='ovp')S.look.pcb=t.checked;recolor();drawBorders();renderPanel();commit()});
 $('#mapbar').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;S.level=b.dataset.l;sel=null;recolor();drawBorders();renderAll();commit()});
 $('#browse').addEventListener('click',e=>{const b=e.target.closest('.lrow');if(!b)return;$('#browse').classList.remove('open');if(b.dataset.st)goState(b.dataset.st);else selectSeat(b.dataset.id)});
 $('#browse').addEventListener('input',e=>{if(e.target.id==='lq'){listQ=e.target.value;const p=e.target.selectionStart;renderList();const n=$('#lq');n.focus();n.setSelectionRange(p,p)}if(e.target.id==='lsort'){listSort=e.target.value;renderList()}});
@@ -1116,7 +1127,7 @@ function mkDraw(intro){if(!M)return;const st=S.mk.style,tx=S.mk.text,th=MKT(),W=
     if(ghost)t.attr('class','ui').attr('font-style','italic').attr('opacity',.65);const lines=mwrap(str||ph,size,weight,W-2*P);lines.forEach((l,i)=>t.append('tspan').attr('x',P).attr('y',y+size+i*size*lh).text(l));y+=lines.length*size*lh+7};
   txt(tx.title,22,700,th.fg,'title',1.2,'Click here to add a headline');txt(tx.desc,14,400,th.mut,'desc',1.4,'Then a line that says what the colours show');y+=4;
   const extra=mkPainted(D);if(st.legendNo&&(sc||extra.length))extra.push({c:st.nodata||th.land,l:'No data'});if(st.bubble&&D.cols.includes(st.bubble))extra.push({c:st.bcol,l:'Circle size: '+st.bubble});const spotOn=Object.keys(D.spot).length>0;
-  const legend=()=>{if(!st.legendShow||(!sc&&!extra.length))return;y+=mkLegend(svg.append('g').attr('transform',`translate(${P},${y})`),W-2*P,sc,extra,th)+10};
+  const legend=()=>{if(!st.legendShow||(!sc&&!extra.length))return;y+=mkLegend(svg.append('g').attr('class','mklegend').attr('transform',`translate(${P},${y})`),W-2*P,sc,extra,th)+10};
   if(st.legendPos!=='bottom')legend();
   const pw=W-2*P,fc={type:'FeatureCollection',features:M.feats.map(x=>x.f)},b0=d3.geoPath(d3.geoMercator().fitWidth(pw,fc)).bounds(fc),ph=Math.round(clamp(b0[1][1]-b0[0][1],pw*.42,pw*1.3)*st.hscale);
   const proj=d3.geoMercator().fitExtent([[3,3],[pw-3,ph-3]],fc),path=d3.geoPath(proj),defs=svg.append('defs');
@@ -1134,7 +1145,7 @@ function mkDraw(intro){if(!M)return;const st=S.mk.style,tx=S.mk.text,th=MKT(),W=
     el.attr('fill',intro||!prev?x.fill:prev).attr('class','mseat').attr('data-id',x.id).attr('data-tip',`${r.name}\n${M.kind==='DIST'||M.kind==='STATES'?(r.n+(M.kind==='DIST'?' assembly seats':' Lok Sabha seats')):(M.kind==='PC'?'PC ':'AC ')+r.no+' · '+(r.dist||r.st||'')}\n`+[...D.cols.map((c,i)=>{const q=D.vals[x.id]?.[i];return q!=null&&q!==''?`${c}: ${isFinite(num(q))?mfmt(q):q}`:null}),pc&&D.pnames[pc]].filter(Boolean).join('\n'));
     if(blur)el.attr('stroke',x.fill).attr('stroke-width',blur*2.2);else if(noB)el.attr('stroke',x.fill);
     if(spotOn&&!D.spot[x.id])el.attr('fill-opacity',.16);
-    if(intro)el.classed(many?'fadein':'pop',true).style('--d',Math.round(Math.hypot(x.c[0]-cx,x.c[1]-cy)*(many?.9:1.5))+'ms')});
+    });
   if(!intro)requestAnimationFrame(()=>M.feats.forEach(x=>{if(x.el&&!x.void)x.el.setAttribute('fill',x.fill)}));
   if(blur&&st.hbord)gz.append('path').attr('d',path(topojson.mesh(M.topo,M.sub))).attr('fill','none').attr('stroke',stroke).attr('stroke-opacity',.55).attr('stroke-width',st.sw).attr('stroke-linejoin','round').attr('vector-effect','non-scaling-stroke').attr('pointer-events','none');
   M.feats.forEach(x=>{if(x.id)mkPrev.set(x.id,x.fill)});
@@ -1151,7 +1162,7 @@ function mkDraw(intro){if(!M)return;const st=S.mk.style,tx=S.mk.text,th=MKT(),W=
     .on('zoom',e=>{if(M.sync)return;mkT=e.transform;gz.attr('transform',mkT);gzf.attr('transform',mkT);M.landClip?.attr('transform',mkT);cancelAnimationFrame(M.raf);M.raf=requestAnimationFrame(()=>{mkLabels();mkAnn()})});
   M.zoom=zoom;M.sync=true;g.call(zoom).on('dblclick.zoom',null);g.call(zoom.transform,mkT);M.sync=false;
   y+=ph+12;if(st.legendPos==='bottom')legend();y+=mkRanked(svg,P,y,W-2*P,th,D,sc);txt(tx.notes,12,400,th.mut,'notes',1.4);txt([tx.src&&'Source: '+tx.src,tx.by&&'Map: '+tx.by].filter(Boolean).join('  ·  '),11,400,th.mut,tx.src?'src':'by',1.4,'Source: click to add where the numbers came from');
-  y+=P-8;svg.attr('width',W).attr('height',y).attr('viewBox',`0 0 ${W} ${y}`);bg.attr('width',W).attr('height',y);mkDots()}
+  y+=P-8;svg.attr('width',W).attr('height',y).attr('viewBox',`0 0 ${W} ${y}`);bg.attr('width',W).attr('height',y);mkDots();if(intro)playReveal()}
 function mkLabels(){const c=M?.ctx;if(!c)return;c.gl.selectAll('*').remove();c.gb.selectAll('*').remove();const st=S.mk.style,D=mset(),th=MKT(),fs=10.5*st.lsize,k=mkT.k,pw=c.pw,wt=st.lbold?600:400;
   const bi=st.bubble?D.cols.indexOf(st.bubble):-1;if(bi>=0){const pts=M.feats.filter(x=>x.id&&x.c&&isFinite(x.c[0])).map(x=>({x,v:num(D.vals[x.id]?.[bi])})).filter(o=>isFinite(o.v)&&o.v>0),mx=d3.max(pts,o=>o.v)||1;pts.sort((a,b)=>b.v-a.v).forEach(o=>{const p=mkT.apply(o.x.c);if(p[0]<-30||p[0]>pw+30||p[1]<-30||p[1]>c.ph+30)return;c.gb.append('circle').attr('cx',p[0]).attr('cy',p[1]).attr('r',Math.max(1.5,Math.sqrt(o.v/mx)*st.bmax)).attr('fill',st.bcol).attr('fill-opacity',st.bop).attr('stroke',th.bg).attr('stroke-width',.8).attr('pointer-events','none')})}
   const li=st.lcol&&D.cols.indexOf(st.lcol)>=0?D.cols.indexOf(st.lcol):D.show;let rank=null;if(st.labels==='rank'){rank=new Map([...M.seats.keys()].map(id=>[id,num(D.vals[id]?.[D.show])]).filter(d=>isFinite(d[1])).sort((a,b)=>b[1]-a[1]).map((d,i)=>[d[0],i+1]))}
@@ -1282,6 +1293,7 @@ function mkBar(){const st=S.mk.style,TL=[['select','Select'],['box','Box'],['pai
     <label>Map colour<input type="color" data-bk="nodata" value="${st.nodata||MKT().land}" aria-label="Colour of empty ${unit()}s"></label>
     <label>Borders<input type="color" data-bk="stroke" value="${st.stroke||MKT().line}" aria-label="Border colour"></label>
     <label>Label text<input type="color" data-bk="lcolor" value="${st.lcolor||MKT().fg}" aria-label="Label text colour"></label>
+    ${animCtl()}
     <span class="mk-reset"><button class="btn sm" data-act="resetlook" title="Colours, labels and layout go back to the standard look. Your values and paint stay.">Reset look</button><button class="btn sm warn" data-act="resetmap" title="Clears every value, paint, label change and note on this map and restores the standard look.">Reset this map</button></span></div>
    <span>${{select:`Click ${unit()}s to select several, then use the panel on the right. Hold Shift and drag to select an area.`,box:`Drag a box over the ${unit()}s you want.`,paint:'Click or drag across the map to paint.',erase:'Click paint or a note to remove it.',text:'Click where the text should go.',pin:'Click where the pin should go.',arrow:'Press where the arrow starts, drag to where it points.'}[mkTool]}</span>`;
   $('#sheet').style.cursor={select:'',box:'crosshair',paint:'crosshair',erase:'crosshair',text:'text',pin:'crosshair',arrow:'crosshair'}[mkTool]}
@@ -1305,8 +1317,8 @@ function mkImport(d){if(!d||!d.rows.length){toast('That did not look like a tabl
   toast(`Matched ${m} of ${d.rows.length} rows.${empty?` ${nf(empty)} ${unit()}s are still empty.`:` Every ${unit()} has a value.`}`);return true}
 function mkCSV(blank){const D=mset(),nm=M.kind==='DIST'?'District':M.kind==='STATES'?'State':'Constituency',rows=[...M.seats.values()].map(r=>[...(M.kind==='STATES'?[]:[r.st]),r.no,r.name,...(M.kind==='ST'?[r.dist||'']:[]),...(blank?['']:D.cols.map((c,i)=>D.vals[r.id]?.[i]??''))]);return d3.csvFormatRows([[...(M.kind==='STATES'?[]:['State']),M.kind==='PC'?'PC no':M.kind==='ST'||M.kind==='IN'?'AC no':'No',nm,...(M.kind==='ST'?['District']:[]),...(blank?['Value']:D.cols)],...rows])}
 const mkName=()=>(S.mk.text.title||`${M.name}-${{PC:'lok-sabha',DIST:'districts',STATES:'states'}[M.kind]||'assembly'}-map`).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50);
-function mkSVG(tips){const c=$('#sheet').cloneNode(true);c.querySelectorAll('.ui').forEach(n=>n.remove());c.querySelectorAll('[class]').forEach(n=>n.removeAttribute('class'));c.querySelectorAll('[style]').forEach(n=>n.removeAttribute('style'));c.querySelectorAll('[data-id],[data-edit],[data-lid],[data-aid],[data-part]').forEach(n=>['data-id','data-edit','data-lid','data-aid','data-part'].forEach(a=>n.removeAttribute(a)));if(!tips)c.querySelectorAll('[data-tip]').forEach(n=>n.removeAttribute('data-tip'));c.removeAttribute('id');c.removeAttribute('style');c.setAttribute('xmlns','http://www.w3.org/2000/svg');return new XMLSerializer().serializeToString(c)}
-function mkEmbed(svg){return`<figure style="margin:0;max-width:${S.mk.style.width}px">${(svg||mkSVG(true)).replace(/ width="\d+" height="\d+"/,' width="100%"').replace('<svg','<svg style="height:auto;display:block"')}<div class="mw-tip" style="position:fixed;display:none;pointer-events:none;background:#14212a;color:#fff;font:13px/1.35 system-ui,sans-serif;padding:6px 9px;border-radius:6px;white-space:pre-line;max-width:260px;z-index:9"></div><script>(function(){var f=document.currentScript.parentNode,t=f.querySelector('.mw-tip');f.addEventListener('mousemove',function(e){var el=e.target.closest('[data-tip]');if(!el){t.style.display='none';return}t.textContent=el.getAttribute('data-tip');t.style.display='block';t.style.left=Math.min(e.clientX+14,innerWidth-t.offsetWidth-6)+'px';t.style.top=(e.clientY+14)+'px'});f.addEventListener('mouseleave',function(){t.style.display='none'})})()<\/script></figure>`}
+function mkSVG(tips){const c=$('#sheet').cloneNode(true);if(tips&&AN().style!=='off'){const pl=revealPlan();c.querySelectorAll('.mseat').forEach(n=>{const d=pl.d.get(n.dataset.id);if(d!=null)n.setAttribute('data-d',Math.round(d))})}c.querySelectorAll('.ui').forEach(n=>n.remove());c.querySelectorAll('[class]').forEach(n=>n.removeAttribute('class'));c.querySelectorAll('[style]').forEach(n=>n.removeAttribute('style'));c.querySelectorAll('[data-id],[data-edit],[data-lid],[data-aid],[data-part]').forEach(n=>['data-id','data-edit','data-lid','data-aid','data-part'].forEach(a=>n.removeAttribute(a)));if(!tips)c.querySelectorAll('[data-tip]').forEach(n=>n.removeAttribute('data-tip'));c.removeAttribute('id');c.removeAttribute('style');c.setAttribute('xmlns','http://www.w3.org/2000/svg');return new XMLSerializer().serializeToString(c)}
+function mkEmbed(svg){return`<figure style="margin:0;max-width:${S.mk.style.width}px">${(svg||mkSVG(true)).replace(/ width="\d+" height="\d+"/,' width="100%"').replace('<svg','<svg style="height:auto;display:block"')}<div class="mw-tip" style="position:fixed;display:none;pointer-events:none;background:#14212a;color:#fff;font:13px/1.35 system-ui,sans-serif;padding:6px 9px;border-radius:6px;white-space:pre-line;max-width:260px;z-index:9"></div><script>(function(){var f=document.currentScript.parentNode,t=f.querySelector('.mw-tip');f.addEventListener('mousemove',function(e){var el=e.target.closest('[data-tip]');if(!el){t.style.display='none';return}t.textContent=el.getAttribute('data-tip');t.style.display='block';t.style.left=Math.min(e.clientX+14,innerWidth-t.offsetWidth-6)+'px';t.style.top=(e.clientY+14)+'px'});f.addEventListener('mouseleave',function(){t.style.display='none'});if(!matchMedia('(prefers-reduced-motion:reduce)').matches)f.querySelectorAll('[data-d]').forEach(function(n){if(n.animate){n.style.transformBox='fill-box';n.style.transformOrigin='center';n.animate([{opacity:0,transform:'scale(.3)'},{opacity:1,transform:'none'}],{duration:520,delay:+n.getAttribute('data-d'),fill:'backwards',easing:'cubic-bezier(.2,.8,.2,1.1)'})}})})()<\/script></figure>`}
 async function mkExport(kind){const b=mkName();
   if(['png','png4','svg','html'].includes(kind))return mxAsk(kind);
   if(kind==='csv')return save(b+'.csv',mkCSV());if(kind==='proj')return save(b+'-project.json',JSON.stringify({mapwright:2,state:S}));if(kind==='open')return pickFile('proj');
@@ -1438,7 +1450,7 @@ mkb.addEventListener('paste',e=>{const t=e.target.closest?.('td[data-id]');if(!t
 function mkSelDraw(){const c=M?.ctx;if(!c)return;c.gs.selectAll('*').remove();mkSel.forEach(id=>{const x=M.byId.get(id);if(x?.el)c.gs.append('path').attr('d',x.el.getAttribute('d')).attr('class','msel').attr('vector-effect','non-scaling-stroke')})}
 function mkCount(){const el=$('#mlcount');if(el)el.textContent=`${nf(M.seats.size)} in all${mkSel.size?' · '+nf(mkSel.size)+' selected':''}`}
 function mkSelChanged(scroll){mkSelDraw();mkListAct();mkCount();if(mkFilter==='sel')mkListRows();else $$('#mlrows .srow').forEach(n=>{const on=mkSel.has(n.dataset.id);n.classList.toggle('sel',on);n.querySelector('.sck').checked=on});if(scroll)$(`#mlrows .srow[data-id="${scroll}"]`)?.scrollIntoView({block:'nearest'})}
-function mkToggle(id,scroll){mkSel.has(id)?mkSel.delete(id):mkSel.add(id);mkSelChanged(scroll&&mkSel.has(id)?id:null)}
+function mkToggle(id,scroll){mkSel.has(id)?mkSel.delete(id):mkSel.add(id);mkSelChanged(scroll&&mkSel.has(id)?id:null);if(mkSel.has(id))ping(M.ctx.gs,M.byId.get(id),mkT.k)}
 function mkDots(){$$('#mlrows .srow').forEach(n=>{const x=M.byId.get(n.dataset.id),d=n.querySelector('.dot');if(d)d.style.background=x?.fill||'transparent'})}
 function mkRanked(svg,x0,y,w,th,D,sc){const st=S.mk.style;if(st.topn==='none'||!sc||!sc.isNum||sc.type==='cat')return 0;const rows=[...M.seats.values()].map(r=>({r,v:num(D.vals[r.id]?.[D.show])})).filter(o=>isFinite(o.v)).sort((a,b)=>b.v-a.v);if(rows.length<3)return 0;
   const cols=st.topn==='both5'?[['Highest',rows.slice(0,5),1],['Lowest',rows.slice(-5).reverse(),0]]:st.topn==='top10'?[['Highest',rows.slice(0,5),1],['',rows.slice(5,10),6]]:[['Highest',rows.slice(0,5),1]],cw=cols.length>1?w/2:w,g=svg.append('g').attr('transform',`translate(${x0},${y})`),nm=sc.col.length>26?sc.col.slice(0,25)+'…':sc.col;
@@ -1531,7 +1543,7 @@ new ResizeObserver(()=>{clearTimeout(mkFitW.t);mkFitW.t=setTimeout(()=>{if(S.app
 
 /* ----- switching between the two workspaces ----- */
 function setAppUI(){const mk=S.app==='maker';$('#work').hidden=mk;$('#maker').hidden=!mk;$('#rctl').hidden=mk;$$('#appsw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.app===S.app));tipEl.style.display='none'}
-async function appGo(a){if(a===S.app)return;mkPopClose();S.app=a;setAppUI();
+async function appGo(a){if(a===S.app)return;tlStop();mkPopClose();S.app=a;setAppUI();if(!still())$(a==='maker'?'#maker':'#work').animate([{opacity:0,transform:`translateX(${a==='maker'?26:-26}px)`},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.7,.2,1)'});
   if(a==='maker'){if(!M&&!Object.keys(S.mk.sets).length&&S.scope!=='IN')S.mk.scope=S.scope;if(!M||M.key!==mkKey())await mkOpen(true);else{mkRender(false);setHash()}}
   else if(!V)await openView(true);else{setHash()}
   commit()}
@@ -1734,7 +1746,7 @@ function impApply(){const B=IMP.B=impBuild();if(!B.matched||!B.cols.length)retur
   const numJ=idx.filter((j,n)=>B.numc[n]),hj=A.heat&&B.cols.includes(A.hcol)?idx[B.cols.indexOf(A.hcol)]:null;D.show=hj??numJ.at(-1)??idx[0];st.type='auto';st.legend='';if(hj!=null)st.heat=true;
   if(A.lab){st.lwhich='data';if(st.labels==='none')st.labels='name'}if(A.both&&st.labels!=='none')st.labels='both';
   mkUn=[];  // names are fixed inside the dialog, so nothing is left over
-  impRemember();const left=B.un.length;commit();dlg.close();mkRender(false);
+  impRemember();const left=B.un.length;commit();dlg.close();mkRender(true);
   toast(`${nf(B.matched)} ${unit()}s filled from ${nf(B.rowsKept)} rows.${B.missing>0?` ${nf(B.missing)} stay blank.`:''}${left?` ${left} names were not recognised.`:''}`)}
 dlg.addEventListener('close',()=>dlg.classList.remove('wide'));
 dlg.addEventListener('click',e=>{if(!IMP||!dlg.querySelector('.impw'))return;const t=e.target.closest('[data-impsheet],[data-impall],[data-impfix],[data-impaddf],[data-impdelf],[data-impgo],[data-impcsv],[data-impfresh]');if(!t||t.disabled)return;const d=t.dataset;
@@ -1801,6 +1813,42 @@ dlg.addEventListener('input',e=>{const k=e.target.dataset?.mxk;if(!MX||!k)return
   if(k==='file'){MX.file=v;MX.touched=true;return}
   if(k==='name'){MX.name=v;if(!MX.touched){MX.file=mxSlug(v||MX.auto);dlg.querySelector('[data-mxk="file"]').value=MX.file}}else MX[k]=v;
   clearTimeout(MX.tm);MX.tm=setTimeout(mxPreview,k==='name'||k==='desc'?350:0)});
+
+/* ================= animation ================= */
+const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const AN=()=>S.anim??={style:'ripple',speed:1};
+let TL=null,revealRun=[];
+function animCtl(){const a=AN(),mk=S.app==='maker',L=[['ripple','From the centre out'],['sweep','West to east'],['down','North to south'],['value',mk?'By value, low to high':'By margin, safest first'],['group',mk?(M&&!mkNat()&&M.kind==='ST'?'District by district':'State by state'):'Party by party'],['drop','Drop into place'],['random','Scattered'],['off','No animation']];
+  return`<span class="anim" role="group" aria-label="Map animation">Animation <select data-an="style" aria-label="How the map appears">${L.map(([v,t])=>`<option value="${v}" ${a.style===v?'selected':''}>${t}</option>`).join('')}</select><select data-an="speed" aria-label="Animation speed">${[[.5,'Slow'],[1,'Normal'],[2,'Fast']].map(([v,t])=>`<option value="${v}" ${+a.speed===v?'selected':''}>${t}</option>`).join('')}</select><button class="play" data-anplay title="Play the map animation again">Play</button></span>`}
+// when each seat appears, in milliseconds
+function revealPlan(){const mk=S.app==='maker',a=AN(),xs=(mk?M:V).feats.filter(x=>x.el&&x.id&&!x.void&&x.c&&isFinite(x.c[0])),d=new Map(),sp=+a.speed||1,D=mk?mset():null;let total=1500;
+  const cx=d3.mean(xs,x=>x.c[0]),cy=d3.mean(xs,x=>x.c[1]),rank=(f)=>{const o=xs.map(x=>[x,f(x)]).sort((p,q)=>d3.ascending(p[1],q[1]));o.forEach(([x],i)=>d.set(x.id,i/Math.max(1,o.length-1)))},span=f=>{const e=d3.extent(xs,f);xs.forEach(x=>d.set(x.id,(f(x)-e[0])/((e[1]-e[0])||1)))};
+  const val=x=>{if(mk){const n=num(D.vals[x.id]?.[D.show]);return isFinite(n)?n:-Infinity}const e=E(V.recs.get(x.id));return e?.mp!=null?-e.mp:Infinity};
+  if(a.style==='sweep')span(x=>x.c[0]);else if(a.style==='down')span(x=>x.c[1]);else if(a.style==='value'){total=2600;rank(val)}
+  else if(a.style==='random'){total=1400;xs.forEach(x=>d.set(x.id,Math.random()))}
+  else if(a.style==='group'){const key=x=>mk?(M.groupOf?.(M.seats.get(x.id))||''):(E(V.recs.get(x.id))?.w[1]||''),g=d3.groups(xs,key);if(mk)g.sort((p,q)=>d3.mean(p[1],x=>x.c[1])-d3.mean(q[1],x=>x.c[1]));else g.sort((p,q)=>q[1].length-p[1].length);total=clamp(g.length*170,900,3400);g.forEach(([,m],i)=>m.forEach(x=>d.set(x.id,i/g.length)))}
+  else if(a.style==='drop')span(x=>-x.c[1]+x.c[0]*.35);
+  else span(x=>Math.hypot(x.c[0]-cx,x.c[1]-cy));
+  xs.forEach(x=>d.set(x.id,d.get(x.id)*total/sp));return{xs,d,total:total/sp,sp}}
+function revealStop(){revealRun.forEach(r=>r.cancel());revealRun=[]}
+function playReveal(){revealStop();const a=AN();if(a.style==='off'||still())return;const mk=S.app==='maker',{xs,d,total,sp}=revealPlan(),many=xs.length>700,ease='cubic-bezier(.2,.8,.2,1.12)';
+  const kf=many||a.style==='value'&&xs.length>300?[{opacity:0},{opacity:1}]:a.style==='drop'?[{opacity:0,transform:'translateY(-90px) scale(1.12)'},{opacity:1,transform:'translateY(5px)',offset:.72},{opacity:1,transform:'none'}]:a.style==='sweep'?[{opacity:0,transform:'translateX(-26px) scale(.7)'},{opacity:1,transform:'none'}]:[{opacity:0,transform:'scale(.25)'},{opacity:1,transform:'none'}];
+  xs.forEach(x=>revealRun.push(x.el.animate(kf,{duration:(a.style==='drop'?700:520)/sp,delay:d.get(x.id),fill:'backwards',easing:ease})));
+  const late=(n,delay,k)=>{if(n)revealRun.push(n.animate(k||[{opacity:0},{opacity:1}],{duration:500/sp,delay,fill:'backwards',easing:'ease-out'}))};
+  late(mk?M.ctx.gl.node():ctx.gl?.node(),total*.75);
+  if(mk){late(M.ctx.ga.node(),total*.9);$$('#sheet .mklegend').forEach(n=>late(n,120,[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}]))}}
+// a change of colours runs across the map instead of happening everywhere at once
+function colourWave(feats){if(still()||AN().style==='off')return;const xs=feats.filter(x=>x.el&&x.c&&!x.void),e=d3.extent(xs,x=>x.c[0]),w=(e[1]-e[0])||1;xs.forEach(x=>x.el.style.transitionDelay=Math.round((x.c[0]-e[0])/w*450)+'ms');clearTimeout(colourWave.t);colourWave.t=setTimeout(()=>feats.forEach(x=>{if(x.el)x.el.style.transitionDelay=''}),1100)}
+function ping(g,x,k){if(!g||!x?.c||still())return;[0,170].forEach(dl=>{const c=g.append('circle').attr('cx',x.c[0]).attr('cy',x.c[1]).attr('r',26/k).attr('fill','none').attr('stroke','var(--gold)').attr('stroke-width',2.5).attr('vector-effect','non-scaling-stroke').attr('pointer-events','none').style('transform-box','fill-box').style('transform-origin','center').node();
+  c.animate([{transform:'scale(.1)',opacity:1},{transform:'scale(1.5)',opacity:0}],{duration:750,delay:dl,fill:'both',easing:'ease-out'}).onfinish=()=>c.remove()})}
+// election timeline: oldest to newest
+function tlStop(){if(!TL)return;clearTimeout(TL.t);TL=null;$('.yrstamp')?.remove();const b=$('#years [data-tl]');if(b)b.textContent='Play years'}
+function tlPlay(){if(TL){tlStop();commit();return}const ys=[...V.years].sort((a,b)=>a-b),key=V.key;TL={i:0};selBy=null;sel=null;revealStop();
+  const step=()=>{if(!TL||V.key!==key||S.app!=='results')return tlStop();const y=ys[TL.i];V.year=y;S.year[V.key]=y;colourWave(V.feats);recolor();renderAll();
+    let n=$('.yrstamp');if(!n){n=document.createElement('div');n.className='yrstamp';$('#mapwrap').append(n)}const t=tally()[0];n.innerHTML=`${y}<small>${t?`${esc(t[0])} ahead with ${nf(t[1])}`:''}</small>`;if(!still())n.animate([{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'none'}],{duration:380,easing:'cubic-bezier(.2,.8,.2,1.3)'});
+    TL.i++;TL.t=setTimeout(()=>{if(TL&&TL.i<ys.length)step();else{tlStop();commit()}},2100/(+AN().speed||1))};step()}
+document.addEventListener('change',e=>{const k=e.target.dataset?.an;if(!k)return;AN()[k]=k==='speed'?+e.target.value:e.target.value;commit();playReveal()});
+document.addEventListener('click',e=>{if(!e.target.closest('[data-anplay]'))return;if(AN().style==='off')return toast('Choose how the map should appear first.');if(still())return toast('Your device is set to reduce motion, so animations are off.');playReveal()});
 
 /* ================= boot ================= */
 (async()=>{try{IDX=await J('res/index.json');FULL=IDX.full||{}}catch(e){$('#pbody').innerHTML='<div class="note">The election data did not load. Reload the page to try again.</div>';return}

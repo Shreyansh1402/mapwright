@@ -7,6 +7,8 @@ A browser tool for India's constituency maps. It has two parts:
 
 Bringing in an Excel or CSV file opens a step-by-step dialog: pick the sheet, the seat column and the columns you want, clean the values, filter rows, and decide how several rows for one seat combine, with a preview before anything goes on the map. Labels can be limited to the seats that have data, and a from/to range can blank out the rest.
 
+Both parts have an Animation control that sets how the map appears (from the centre, by value, district by district and so on), with a replay button. In Results, Play years runs through every election from oldest to newest. Animations stay off on devices set to reduce motion.
+
 Saving a picture asks for the map name and whether to save the entire map or only the zoomed view on screen, and shows a preview first.
 
 Everything runs in the browser. There is no server and no sign-in, and nothing you type is sent anywhere. Saved work stays in the browser you made it in.
