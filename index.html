@@ -369,10 +369,8 @@ dialog.dlg.wide{width:min(1010px,97vw);max-height:93vh;padding:0;overflow:hidden
 .mxprev{border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:10px;display:grid;place-items:center;min-height:200px}
 .mxprev img{max-width:100%;max-height:58vh;display:block;box-shadow:0 2px 12px -4px rgba(0,0,0,.45)}
 #map .seat,#sheet .mseat{transform-box:fill-box;transform-origin:center}
-.anim{display:inline-flex;gap:5px;align-items:center}
-.anim select{background:var(--raise);border:1px solid var(--line);border-radius:7px;padding:4px 6px;font-size:12px;color:var(--ink);max-width:170px}
-.anim .play,.years .play{background:var(--accent);color:var(--accent-ink);border:1px solid var(--accent);border-radius:999px;padding:4px 11px;font:600 12px var(--body);cursor:pointer;white-space:nowrap;transition:transform .15s,filter .15s}
-.anim .play:hover,.years .play:hover{transform:scale(1.05);filter:brightness(1.08)}
+.years .play{background:var(--accent);color:var(--accent-ink);border:1px solid var(--accent);border-radius:999px;padding:4px 11px;font:600 12px var(--body);cursor:pointer;white-space:nowrap;transition:transform .15s,filter .15s}
+.years .play:hover{transform:scale(1.05);filter:brightness(1.08)}
 .yrstamp{position:absolute;left:22px;bottom:16px;transform-origin:left bottom;z-index:3;pointer-events:none;font:800 clamp(38px,6vw,72px)/1 var(--display);color:var(--ink);text-align:left;text-shadow:0 0 14px var(--bg),0 0 5px var(--bg)}
 .yrstamp small{display:block;font:600 13px/1.5 var(--body);color:var(--muted)}
 .btn{transition:transform .14s,filter .14s,background .15s,border-color .15s}.btn:active:not(:disabled){transform:scale(.95)}
@@ -703,7 +701,7 @@ function renderBar(){const opt=(v,t,cur)=>`<option value="${v}" ${cur===v?'selec
    <label>Colour by <select id="mode">${modes.map(([v,t])=>opt(v,t,m)).join('')}</select></label>
    <label>Labels <select id="labels">${[['auto','Names that fit'],['no','Seat numbers'],['party','Party'],['winner','Name and winner'],['value','Name and value'],['none','None']].map(([v,t])=>opt(v,t,S.look.labels)).join('')}</select></label>
    <label title="Colour and count each seat by its latest by-election, where one has been held since the general election on show"><input type="checkbox" id="byel" ${S.byel?'checked':''}>Count by-elections</label>
-   ${k==='ST'&&S.level==='ac'?`<label><input type="checkbox" id="ovd" ${S.look.dist?'checked':''}>District lines</label><label><input type="checkbox" id="ovp" ${S.look.pcb?'checked':''}>Lok Sabha lines</label>`:''}${animCtl()}`;
+   ${k==='ST'&&S.level==='ac'?`<label><input type="checkbox" id="ovd" ${S.look.dist?'checked':''}>District lines</label><label><input type="checkbox" id="ovp" ${S.look.pcb?'checked':''}>Lok Sabha lines</label>`:''}`;
   const I={select:'M5 3l13 7-6 2-2 6z',paint:'M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z',erase:'M4 15l9-10 7 6-8 9H8z M8 20h12',focus:'M12 4v3 M12 17v3 M4 12h3 M17 12h3 M12 9a3 3 0 1 0 .1 0'};
   $('#tools').innerHTML=[['select','Select and pan (V)'],['paint','Paint seats (B)'],['erase','Erase paint (E)'],['focus','Spotlight seats (F)']].map(([t,l])=>`<button data-tool="${t}" title="${l}" aria-label="${l}" aria-pressed="${tool===t}"><svg viewBox="0 0 24 24"><path d="${I[t]}"/></svg></button>`).join('')+`<hr><button data-z="1.6" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M12 5v14 M5 12h14"/></svg></button><button data-z="0.625" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button data-z="0" title="Fit the whole map" aria-label="Fit the whole map"><svg viewBox="0 0 24 24"><path d="M4 9V4h5 M20 9V4h-5 M4 15v5h5 M20 15v5h-5"/></svg></button>`;
   const q=$('#quick');q.hidden=tool!=='paint';if(tool==='paint')q.innerHTML=QUICK.map(c=>`<button class="sw" style="background:${c}" data-c="${c}" aria-pressed="${brush===c}" aria-label="Brush ${c}"></button>`).join('');
@@ -895,7 +893,7 @@ new ResizeObserver(()=>{clearTimeout(ctx.rt);ctx.rt=setTimeout(()=>{if(V&&($('#m
 /* ================= events: chrome ================= */
 $('#house').addEventListener('click',async e=>{const b=e.target.closest('[data-h]');if(!b||b.dataset.h===S.house)return;S.house=b.dataset.h;sel=null;await openView(true);commit()});
 $('#years').addEventListener('click',e=>{if(e.target.closest('[data-tl]'))return tlPlay();tlStop();const b=e.target.closest('[data-y]');if(!b)return;selBy=null;setYear(+b.dataset.y).then(commit)});
-$('#mapbar').addEventListener('change',e=>{const t=e.target;if(t.dataset.an)return;if(t.id==='byel'){S.byel=t.checked;selBy=null;colourWave(V.feats);recolor();renderAll();commit();return}if(t.id==='mode'){S.mode=t.value;colourWave(V.feats)}if(t.id==='labels')S.look.labels=t.value;if(t.id==='ovd')S.look.dist=t.checked;if(t.id==='ovp')S.look.pcb=t.checked;recolor();drawBorders();renderPanel();commit()});
+$('#mapbar').addEventListener('change',e=>{const t=e.target;if(t.id==='byel'){S.byel=t.checked;selBy=null;colourWave(V.feats);recolor();renderAll();commit();return}if(t.id==='mode'){S.mode=t.value;colourWave(V.feats)}if(t.id==='labels')S.look.labels=t.value;if(t.id==='ovd')S.look.dist=t.checked;if(t.id==='ovp')S.look.pcb=t.checked;recolor();drawBorders();renderPanel();commit()});
 $('#mapbar').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;S.level=b.dataset.l;sel=null;recolor();drawBorders();renderAll();commit()});
 $('#browse').addEventListener('click',e=>{const b=e.target.closest('.lrow');if(!b)return;$('#browse').classList.remove('open');if(b.dataset.st)goState(b.dataset.st);else selectSeat(b.dataset.id)});
 $('#browse').addEventListener('input',e=>{if(e.target.id==='lq'){listQ=e.target.value;const p=e.target.selectionStart;renderList();const n=$('#lq');n.focus();n.setSelectionRange(p,p)}if(e.target.id==='lsort'){listSort=e.target.value;renderList()}});
@@ -1299,7 +1297,6 @@ function mkBar(){const st=S.mk.style,TL=[['select','Select'],['box','Box'],['pai
     <label>Map colour<input type="color" data-bk="nodata" value="${st.nodata||MKT().land}" aria-label="Colour of empty ${unit()}s"></label>
     <label>Borders<input type="color" data-bk="stroke" value="${st.stroke||MKT().line}" aria-label="Border colour"></label>
     <label>Label text<input type="color" data-bk="lcolor" value="${st.lcolor||MKT().fg}" aria-label="Label text colour"></label>
-    ${animCtl()}
     <span class="mk-reset"><button class="btn sm" data-act="resetlook" title="Colours, labels and layout go back to the standard look. Your values and paint stay.">Reset look</button><button class="btn sm warn" data-act="resetmap" title="Clears every value, paint, label change and note on this map and restores the standard look.">Reset this map</button></span></div>
    <span>${{select:`Click ${unit()}s to select several, then use the panel on the right. Hold Shift and drag to select an area.`,box:`Drag a box over the ${unit()}s you want.`,paint:'Click or drag across the map to paint.',erase:'Click paint or a note to remove it.',text:'Click where the text should go.',pin:'Click where the pin should go.',arrow:'Press where the arrow starts, drag to where it points.'}[mkTool]}</span>`;
   $('#sheet').style.cursor={select:'',box:'crosshair',paint:'crosshair',erase:'crosshair',text:'text',pin:'crosshair',arrow:'crosshair'}[mkTool]}
@@ -1822,10 +1819,8 @@ dlg.addEventListener('input',e=>{const k=e.target.dataset?.mxk;if(!MX||!k)return
 
 /* ================= animation ================= */
 const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-const AN=()=>S.anim??={style:'ripple',speed:1};
+const AN=()=>({style:'ripple',speed:1});
 let TL=null,revealRun=[];
-function animCtl(){const a=AN(),mk=S.app==='maker',L=[['ripple','From the centre out'],['sweep','West to east'],['down','North to south'],['value',mk?'By value, low to high':'By margin, safest first'],['group',mk?(M&&!mkNat()&&M.kind==='ST'?'District by district':'State by state'):'Party by party'],['drop','Drop into place'],['random','Scattered'],['off','No animation']];
-  return`<span class="anim" role="group" aria-label="Map animation">Animation <select data-an="style" aria-label="How the map appears">${L.map(([v,t])=>`<option value="${v}" ${a.style===v?'selected':''}>${t}</option>`).join('')}</select><select data-an="speed" aria-label="Animation speed">${[[.5,'Slow'],[1,'Normal'],[2,'Fast']].map(([v,t])=>`<option value="${v}" ${+a.speed===v?'selected':''}>${t}</option>`).join('')}</select><button class="play" data-anplay title="Play the map animation again">Play</button></span>`}
 // when each seat appears, in milliseconds
 function revealPlan(){const mk=S.app==='maker',a=AN(),xs=(mk?M:V).feats.filter(x=>x.el&&x.id&&!x.void&&x.c&&isFinite(x.c[0])),d=new Map(),sp=+a.speed||1,D=mk?mset():null;let total=1500;
   const cx=d3.mean(xs,x=>x.c[0]),cy=d3.mean(xs,x=>x.c[1]),rank=(f)=>{const o=xs.map(x=>[x,f(x)]).sort((p,q)=>d3.ascending(p[1],q[1]));o.forEach(([x],i)=>d.set(x.id,i/Math.max(1,o.length-1)))},span=f=>{const e=d3.extent(xs,f);xs.forEach(x=>d.set(x.id,(f(x)-e[0])/((e[1]-e[0])||1)))};
@@ -1853,9 +1848,6 @@ function tlPlay(){if(TL){tlStop();commit();return}const ys=[...V.allYears].sort(
   const step=async()=>{if(!TL||yk()!==key||S.app!=='results')return tlStop();const y=ys[TL.i];TL.hop=true;await setYear(y);if(!TL)return;TL.hop=false;
     let n=$('.yrstamp');if(!n){n=document.createElement('div');n.className='yrstamp';$('#mapwrap').append(n)}const t=tally()[0];n.innerHTML=`${y}<small>${t?`${esc(t[0])} ahead with ${nf(t[1])}`:''}</small>`;if(!still())n.animate([{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'none'}],{duration:380,easing:'cubic-bezier(.2,.8,.2,1.3)'});
     TL.i++;TL.t=setTimeout(()=>{if(TL&&TL.i<ys.length)step();else{tlStop();commit()}},2100/(+AN().speed||1))};step()}
-document.addEventListener('change',e=>{const k=e.target.dataset?.an;if(!k)return;AN()[k]=k==='speed'?+e.target.value:e.target.value;commit();playReveal()});
-document.addEventListener('click',e=>{if(!e.target.closest('[data-anplay]'))return;if(AN().style==='off')return toast('Choose how the map should appear first.');if(still())return toast('Your device is set to reduce motion, so animations are off.');playReveal()});
-
 // work saved before the redrawn seats were added
 function toNewSeats(o){if(o.geo===2||!IDX.renum)return o;const n=JSON.parse(JSON.stringify(o).replace(/"(AS|JK)-(\d+)"/g,(m,c,no)=>IDX.renum[c][no]?`"${c}-${IDX.renum[c][no]}"`:`"${c}-old-${no}"`));n.geo=2;if(n.year){delete n.year.AS;delete n.year.JK}if(n.data){for(const c of['AS','JK'])if(n.data[c]){n.data[c+'-old']=n.data[c];delete n.data[c]}}return n}
 /* ================= boot ================= */
