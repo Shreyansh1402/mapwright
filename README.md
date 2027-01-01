@@ -9,6 +9,8 @@ Bringing in an Excel or CSV file opens a step-by-step dialog: pick the sheet, th
 
 In Results, Play years runs through every election from oldest to newest. Animations stay off on devices set to reduce motion.
 
+Maps stay fixed in their frame. A navigator at the bottom right zooms and moves them (arrows, + and −, a slider, whole map, bigger map), and the arrow, + / − and 0 keys do the same. Pinch or Ctrl + wheel also zooms.
+
 Saving a picture asks for the map name and whether to save the entire map or only the zoomed view on screen, and shows a preview first.
 
 Everything runs in the browser. There is no server and no sign-in, and nothing you type is sent anywhere. Saved work stays in the browser you made it in.
